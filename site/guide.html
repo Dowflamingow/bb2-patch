@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide · Boundless Black 2 en français</title>
+<link rel="icon" href="logo.gif">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly game-manual notice for players, clear and warm
+   IDEA: the instruction booklet slipped in a DS game box, with the console itself on the cover
+   PICTURE: the hack's animated 32 px logo, scaled up with crisp pixels
+   COLOUR and TYPE: Kyurem ice blue on deep black / ice white below, always light (author's choice); Nunito Sans throughout, heavy weights for titles
+   LAYOUT: cover band with console, section links, booklet sections, version timeline, checksums with copy */
+:root{color-scheme:light;--bg:light-dark(#eef5fa,#0e1219);--panel:light-dark(#ffffff,#171d27);--ink:light-dark(#0d1b2a,#e9f1f8);
+--soft:light-dark(#46586b,#9fb1c3);--ice:light-dark(#1677c9,#7cc8ff);--line:light-dark(#cfdde9,#273243);--deep:light-dark(#0d1b2a,#05070b)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:19px}
+a{color:var(--ice)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.cover{background:var(--deep);color:#e9f1f8}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cover p{color:#b9c9d8;font-size:17px;max-width:60ch}.tag{display:inline-block;background:#7cc8ff;color:#05070b;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:14px}
+.fig{display:grid;place-items:center}.fig img{width:min(100%,384px);height:auto;image-rendering:pixelated}
+.nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--bg);outline:2px solid var(--ice)}.scroll a[aria-current]{background:var(--ice);color:var(--panel)}
+.tabs main>section{display:none}.tabs main>section.on{display:block;min-height:60vh}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card .k{font-weight:800;color:var(--ice);font-size:15px;margin-bottom:6px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:820px}
+ol.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 60px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--ice);color:var(--panel);font:800 16px/30px "Nunito Sans",system-ui,sans-serif;text-align:center}
+table{border-collapse:collapse;width:100%;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:15px}
+.tl{display:grid;gap:0;max-width:900px}.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl b{color:var(--ice);font-size:18px;white-space:nowrap}
+.hash{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.hash span{font-weight:700;min-width:13em}code{font:700 .95em/1.4 "Nunito Sans",system-ui,sans-serif;overflow-wrap:anywhere}.hash code{font:14px/1.4 ui-monospace,Consolas,monospace;flex:1}
+button{font:700 15px "Nunito Sans",system-ui,sans-serif;background:var(--ice);color:var(--panel);border:0;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{color:var(--soft);font-size:15px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:#7cc8ff;color:#05070b;font:800 18px "Nunito Sans",system-ui,sans-serif;text-decoration:none;margin-top:6px}.cta:hover{background:#a9dcff}.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.install{background:var(--panel);border:2px solid var(--ice);border-radius:18px;padding:clamp(20px,3vw,36px)}.install h2{font-size:clamp(28px,3.6vw,40px)}.install ol.steps li{background:var(--bg);font-size:17px}.need{max-width:75ch;font-size:17px}
+.official{max-width:820px;margin:0 0 18px;padding:14px 18px;border-radius:12px;border:2px solid #e9a23b;background:light-dark(#fff6e6,#2a2214);font-size:16px}
+.video{display:flex;align-items:center;gap:18px;max-width:820px;margin:18px 0 10px;padding:16px 20px;border-radius:14px;background:var(--deep);color:#e9f1f8;text-decoration:none;font-size:16px;border:2px solid transparent}.video b{font:800 20px/1.2 "Nunito Sans",system-ui,sans-serif;color:#fff}.video:hover,.video:focus-visible{border-color:#7cc8ff;outline:none}
+.play{flex:none;width:64px;height:46px;border-radius:12px;background:#e62117;position:relative}.play::after{content:"";position:absolute;left:25px;top:13px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
+ul{padding-left:1.2em}li{margin:.3em 0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:900px){.nav{position:static}}
+@media(max-width:760px){.cover .wrap,.grid3{grid-template-columns:minmax(0,1fr)}.tl div{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band cover"><div class="wrap">
+  <div>
+    <span class="tag">Version candidate RC3 · pour Boundless Black 2 v1.0.9</span>
+    <h1>Boundless Black 2, entièrement en français</h1>
+    <p>Un patch de traduction complet pour le hack Boundless Black 2 : menus, dialogues, combats, Pokédex, Navi-Dex et écran titre. Il s'applique sur la ROM anglaise du hack et crée une nouvelle ROM française, sans toucher à l'originale.</p>
+    <p><a class="cta" href="./">Patcher ma ROM en ligne</a></p>
+    <p class="note" style="color:#8fa3b6">Boundless Black 2 est un hack de <b>Magickappy</b>. Traduction française : <b>Dowflamingow</b>, avec l'aide des joueurs pour leurs retours. Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Le patch est gratuit et ne contient aucune ROM.</p>
+  </div>
+  <div class="fig"><img src="logo.gif" alt="Logo animé de Boundless Black 2" width="32" height="32"></div>
+</div></header>
+
+<nav class="nav" aria-label="Rubriques"><div class="scroll">
+  <a href="#installer">Installer</a><a href="#sauvegarde">Ma sauvegarde</a><a href="#traduit">Ce qui est traduit</a>
+  <a href="#versions">Versions</a><a href="#limites">Limites</a><a href="#verifier">Vérifier le fichier</a><a href="#signaler">Signaler un problème</a>
+</div></nav>
+
+<main>
+<section class="band" id="installer"><div class="wrap install">
+  <h2>Installer le patch</h2>
+  <p class="need"><b>Le plus simple :</b> le <a href="./">patcheur en ligne</a>. Dépose ta ROM anglaise, il choisit le bon patch et te rend la ROM française. Sinon, voici comment faire avec Rom Patcher JS :</p>
+  <p class="need"><b>Il te faut :</b> la ROM anglaise de Boundless Black 2 <b>v1.0.9</b> et le patch de la traduction (fichier <code style="flex:none">.bps</code>), à télécharger dans le fil de la traduction française sur le <a href="https://discord.gg/BYGaanxGUK">Discord du hack</a>.</p>
+  <div class="official"><b>Seuls les patchs de ce site et du Discord sont officiels.</b> Un patch trouvé ailleurs peut avoir été modifié : télécharge-le ici ou sur <a href="https://discord.gg/BYGaanxGUK">le Discord</a>, puis compare son empreinte dans l'onglet <a href="#verifier">Vérifier le fichier</a>.</div>
+  <ol class="steps">
+    <li><b>Prends la ROM anglaise</b> de Boundless Black 2 v1.0.9, non modifiée (.nds, 512 Mo). Aucune ROM n'est fournie.</li>
+    <li><b>Ouvre <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a></b> dans ton navigateur, sans rien installer. Ou utilise Floating IPS (Flips) sur PC.</li>
+    <li><b>Choisis la ROM anglaise</b> dans « ROM file », puis le patch <code style="flex:none">.bps</code> dans « Patch file ».</li>
+    <li><b>Clique « Apply patch »</b> et enregistre la ROM française. Ta ROM anglaise n'est jamais modifiée.</li>
+  </ol>
+  <a class="video" href="https://youtu.be/AUkoWDY1qH8"><span class="play" aria-hidden="true"></span><span><b>Tu bloques ? Regarde le tuto vidéo</b><br>Toute l'installation pas à pas, sur YouTube.</span></a>
+  <p class="note">Le fichier .bps n'est pas un programme : c'est une liste de différences entre deux ROM. Il ne s'exécute jamais et ne peut pas contenir de virus.</p>
+</div></section>
+
+<section class="band" id="sauvegarde"><div class="wrap">
+  <h2>Garder ma partie en cours</h2>
+  <p style="max-width:70ch">Ta sauvegarde de la version anglaise (v1.0.9) fonctionne avec la version française. Ferme d'abord le jeu dans ton émulateur (sinon il peut réécrire la sauvegarde), fais une copie, puis donne à la sauvegarde <b>le même nom que la ROM française</b>, en gardant son extension.</p>
+  <table class="stack"><thead><tr><th>Émulateur ou console</th><th>Où est la sauvegarde</th></tr></thead><tbody>
+    <tr><td>melonDS, NO$GBA</td><td>Fichier .sav à côté de la ROM</td></tr>
+    <tr><td>DeSmuME</td><td>Fichier .dsv dans le dossier « Battery »</td></tr>
+    <tr><td>DraStic (Android)</td><td>Fichier .dsv dans le dossier « backup » de DraStic</td></tr>
+    <tr><td>TWiLight Menu++, nds-bootstrap (3DS, DSi)</td><td>Fichier .sav dans le dossier « saves »</td></tr>
+  </tbody></table>
+  <p class="note">Les Pokémon déjà capturés sans surnom gardent leur nom anglais jusqu'à leur évolution (le jeu a enregistré leur nom à la capture). Ceux capturés ensuite ont leur nom français. Ton nom et tes surnoms ne changent pas.</p>
+</div></section>
+
+<section class="band" id="traduit"><div class="wrap">
+  <h2>Ce qui est traduit, et d'où vient le texte</h2>
+  <p style="max-width:70ch">Tout le jeu est en français. Le texte vient de trois sources, toujours en privilégiant l'officiel :</p>
+  <div class="grid3">
+    <div class="card"><div class="k">Le jeu de base</div><p>La traduction officielle française de Pokémon Noire 2, reprise telle quelle : histoire, menus, combats, images de l'écran de combat et de l'écran titre.</p></div>
+    <div class="card"><div class="k">Pokémon, capacités, objets</div><p>Les noms et descriptions officiels français des jeux récents (via PokeAPI et Poképédia), y compris pour les Pokémon, talents et formes ajoutés par le hack.</p></div>
+    <div class="card"><div class="k">Le contenu propre au hack</div><p>Les dialogues, personnages et lieux ajoutés par le hack ont été traduits avec l'aide d'une IA, puis vérifiés : codes du jeu, longueur des textes, noms officiels, essais en jeu.</p></div>
+  </div>
+  <p class="note">Aussi traduits : le Navi-Dex (l'ancien DexNav), les étiquettes de type avec le nouveau type Fée, le bandeau météo en combat et « APPUYEZ SUR START ».</p>
+</div></section>
+
+
+
+<section class="band" id="versions"><div class="wrap">
+  <h2>Les versions</h2>
+  <div class="tl">
+    <div><b>RC3</b><span>Navi-Dex : les lettres É, è et ê s'affichaient comme des symboles (« ’cailles Glacées »). Elles s'écrivent maintenant sans accent dans le Navi-Dex (« Ecailles Glacées »).</span></div>
+    <div><b>RC2</b><span>Compatible avec Boundless Black 2 v1.0.9. Les personnages venus d'autres régions citent la bonne ville d'origine. Noms officiels des lieux de Johto partout. Derniers personnages restés en anglais traduits (Lambda, René, Célia, Luth…).</span></div>
+    <div><b>RC1</b><span>Écran de combat en français, « APPUYEZ SUR START », bandeau MÉTÉO. Noms officiels de Noire 2 (Mélis, Écho, Maître…). Mode Facile. Contrôle complet de la traduction.</span></div>
+    <div><b>Bêta 3</b><span>Navi-Dex traduit, étiquettes de type en français avec FÉE, entrées du Pokédex officielles, capacités au nom trop long de nouveau visibles en combat.</span></div>
+    <div><b>Bêta 2</b><span>Niveaux et PV de nouveau lisibles, noms des objets reçus affichés.</span></div>
+    <div><b>Bêta 1</b><span>Première version publique.</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="limites"><div class="wrap">
+  <h2>Limites connues</h2>
+  <ul style="max-width:75ch">
+    <li>Les listes de mots du système de messages (PWT, profil) restent en anglais.</li>
+    <li>Dans le Navi-Dex, seul l'accent é s'affiche (les autres lettres accentuées apparaissent sans accent) ; quelques libellés sont abrégés pour tenir à l'écran.</li>
+    <li>Quelques noms trop longs sont abrégés, comme dans le jeu d'origine (noms de Pokémon limités à 10 lettres, capacités à 15).</li>
+    <li>Le texte ajouté par le hack n'a pas encore été relu en entier par un humain : les corrections sont les bienvenues.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="verifier"><div class="wrap">
+  <h2>Vérifier le fichier</h2>
+  <p style="max-width:70ch">Ces empreintes sont celles du patch officiel, publié sur ce site et sur le Discord : si les tiennes sont différentes, ton fichier n'est pas l'original. Rom Patcher JS affiche le CRC32 d'une ROM ; 7-Zip (clic droit, « CRC SHA ») aussi.</p>
+  <div class="hash"><span>ROM anglaise (CRC32)</span><code>362B6CC1</code><button type="button" data-c="362B6CC1">Copier</button></div>
+  <div class="hash"><span>ROM française obtenue (CRC32)</span><code>0F0A2962</code><button type="button" data-c="0F0A2962">Copier</button></div>
+  <div class="hash"><span>Patch .bps (SHA-256)</span><code>85f5ec04169da3fef1b2ef50ff10fb0d5d9978a932c39da428650642e32aebfe</code><button type="button" data-c="85f5ec04169da3fef1b2ef50ff10fb0d5d9978a932c39da428650642e32aebfe">Copier</button></div>
+</div></section>
+
+<section class="band" id="signaler"><div class="wrap">
+  <h2>Signaler un problème</h2>
+  <p style="max-width:70ch">Poste ton retour dans le salon <b>#fr</b> du <a href="https://discord.gg/BYGaanxGUK">Discord du hack</a>, pas dans le fil de la traduction : il reste réservé aux annonces et aux téléchargements. Indique : la version (RC3), ton émulateur ou ta console, l'endroit et le personnage, le type de problème (blocage, texte qui déborde, erreur de traduction, texte encore en anglais) et une capture d'écran.</p>
+</div></section>
+</main>
+<script>{
+document.documentElement.classList.add('tabs');
+const secs=[...document.querySelectorAll('main>section')], links=[...document.querySelectorAll('.nav a')], nav=document.querySelector('.nav');
+const show=(first)=>{
+  const id=location.hash.slice(1), s=secs.find(x=>x.id===id)||secs[0];
+  for(const x of secs) x.classList.toggle('on',x===s);
+  for(const a of links) a.toggleAttribute('aria-current',a.hash==='#'+s.id);
+  if(!first) nav.scrollIntoView({block:'start'});
+};
+addEventListener('hashchange',()=>show(false)); show(true);
+}</script>
+
+<script>{
+for (const b of document.querySelectorAll('button[data-c]')) {
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'Copié'; }
+    catch (e) { b.textContent = 'Sélectionne le texte'; }
+    setTimeout(() => { b.textContent = 'Copier'; }, 1600);
+  });
+}
+}</script>
+</body>
+</html>

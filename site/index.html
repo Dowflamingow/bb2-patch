@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boundless Black 2 en français · Patcheur</title>
+<meta name="description" content="Patche ta ROM anglaise de Boundless Black 2 en français, directement dans ton navigateur.">
+<link rel="icon" href="logo.gif">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, direct, for players who just want the French game
+   IDEA: the guide's look (black cover, ice blue, logo) with the patcher as the page itself
+   PICTURE: the drop zone and its live states are the picture; the logo sits beside the title
+   COLOUR and TYPE: Kyurem ice blue on deep black, light page below; Nunito Sans throughout
+   LAYOUT: cover with logo, patcher panel overlapping the cover edge, three short notes, footer */
+:root{color-scheme:light;--bg:#eef5fa;--panel:#fff;--ink:#0d1b2a;--soft:#46586b;--ice:#1677c9;--ice2:#7cc8ff;--line:#cfdde9;--deep:#0d1b2a;--ok:#1a7f4b;--warn:#a05a00;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,30px);font-weight:800}h3{font-size:18px;font-weight:800}
+a{color:var(--ice)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(5vw,16px)}
+.cover{background:var(--deep);color:#e9f1f8;padding:clamp(28px,5vw,56px) 0 120px}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.cover p{color:#b9c9d8;font-size:17px;max-width:56ch;margin:0}
+.cover img{width:clamp(120px,20vw,200px);height:auto;image-rendering:pixelated}
+.tag{display:inline-block;background:var(--ice2);color:#05070b;font-weight:800;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:14px}
+.top{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}.top a{color:var(--ice2);font-weight:700}
+.panel{background:var(--panel);border:2px solid var(--ice);border-radius:18px;padding:clamp(20px,3.4vw,36px);margin-top:-92px;box-shadow:0 18px 40px rgba(13,27,42,.18)}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;border:3px dashed var(--ice2);border-radius:14px;padding:clamp(24px,5vw,48px) 16px;background:#f5faff;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:#e3f2ff;border-color:var(--ice)}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.drop b{font-size:clamp(19px,2.4vw,24px);font-weight:900}.drop span{color:var(--soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px "Nunito Sans",system-ui,sans-serif;background:var(--ice);color:#fff;border:0;border-radius:12px;padding:0 22px;min-height:50px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#0f63a8}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ice);border:2px solid var(--ice)}
+.state{margin-top:20px}.state:empty{display:none}
+.msg{border-radius:12px;padding:14px 16px;border:2px solid;margin:0 0 16px}
+.msg.ok{border-color:var(--ok);background:#eaf7ef}.msg.warn{border-color:var(--warn);background:#fff4e0}.msg.err{border-color:var(--err);background:#fdecea}
+.msg b{display:block;font-size:17px}
+.choices{display:grid;gap:10px;margin:0 0 18px;padding:0;border:0}
+.choices legend{font-weight:800;margin-bottom:8px;font-size:17px}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}
+.choice:has(input:checked){border-color:var(--ice);background:#f0f8ff}
+.choice input{width:20px;height:20px;accent-color:var(--ice);margin:0}
+.choice .v{font-weight:900;font-size:18px}.choice small{color:var(--soft);display:block}
+.badge{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;background:var(--ice2);color:#05070b}.badge.old{background:#e5ebf1;color:var(--soft)}
+.choice.rec{border-color:var(--ice)}
+.bar{height:14px;border-radius:999px;background:#e5ebf1;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--ice);transition:width .2s}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#eef3f7;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.note p{margin:0;color:var(--soft)}
+.supported{color:var(--soft);font-size:15px;margin:14px 0 0}
+footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin-top:40px}footer a{color:var(--ice2)}
+@media(max-width:700px){.cover .wrap,.notes{grid-template-columns:minmax(0,1fr)}.cover img{display:none}.choice{grid-template-columns:auto minmax(0,1fr)}.choice .badge{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.bar i,.drop{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="cover"><div class="wrap">
+  <div>
+    <span class="tag">Traduction française de Boundless Black 2</span>
+    <h1>Joue à Boundless Black 2 en français</h1>
+    <p>Dépose ta ROM anglaise du hack : le site reconnaît sa version, te propose le patch français qui va avec, et te rend la ROM française. Tout se passe dans ton navigateur, ta ROM n'est envoyée nulle part.</p>
+    <div class="top"><a href="guide.html">Guide complet</a><a href="guide.html#sauvegarde">Garder ma sauvegarde</a><a href="https://discord.gg/BYGaanxGUK">Discord</a></div>
+  </div>
+  <img src="logo.gif" alt="" width="32" height="32">
+</div></header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="t">
+    <h2 id="t">Patcher ma ROM</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".nds">
+      <b>Dépose ta ROM anglaise ici</b>
+      <span>ou clique pour la choisir · fichier <code>.nds</code> de Boundless Black 2, non modifié</span>
+    </label>
+    <div class="state" id="state" aria-live="polite"></div>
+    <p class="supported" id="supported"></p>
+  </section>
+
+  <div class="notes">
+    <div class="note"><h3>Aucune ROM fournie</h3><p>Le site contient seulement les patchs de traduction. Il te faut ta propre ROM anglaise du hack.</p></div>
+    <div class="note"><h3>Patchs officiels</h3><p>Les seuls patchs officiels sont ceux de ce site et du <a href="https://discord.gg/BYGaanxGUK">Discord</a>. Chaque ROM créée est vérifiée par son empreinte.</p></div>
+    <div class="note"><h3>Un problème ?</h3><p>Signale-le dans le salon <b>#fr</b> du <a href="https://discord.gg/BYGaanxGUK">Discord</a>, avec la version et une capture d'écran.</p></div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  Boundless Black 2 est un hack de <b>Magickappy</b>. Traduction française : <b>Dowflamingow</b>, avec l'aide des joueurs pour leurs retours.
+  Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Ce site est gratuit et ne contient aucune ROM.
+</div></footer>
+
+<script>{
+const $ = (s) => document.querySelector(s);
+const state = $('#state'), drop = $('#drop'), input = $('#file');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+let list = [], romCrc = null, busy = false, url = null;
+const worker = new Worker('worker.js');
+let onWorker = () => {};
+worker.onmessage = (e) => onWorker(e.data);
+
+const msg = (kind, title, body) => '<div class="msg ' + kind + '"><b>' + title + '</b>' + (body || '') + '</div>';
+const progress = (label) => { state.innerHTML = '<p id="pl">' + label + '</p><div class="bar"><i id="pb"></i></div>'; };
+const setP = (f, label) => { const b = $('#pb'); if (b) b.style.width = Math.round(f * 100) + '%'; if (label) $('#pl').textContent = label; };
+
+fetch('patchs/patchs.json').then((r) => r.json()).then((j) => {
+  list = j;
+  const hacks = [...new Set(list.map((p) => p.hack))];
+  $('#supported').textContent = 'Versions du hack prises en charge : ' + hacks.join(', ') + '.';
+}).catch(() => { state.innerHTML = msg('err', 'La liste des patchs ne se charge pas.', 'Recharge la page.'); });
+
+input.addEventListener('change', () => input.files[0] && load(input.files[0]));
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+
+async function load(file) {
+  if (busy) return;
+  input.value = '';
+  if (/\.(zip|7z|rar)$/i.test(file.name)) { state.innerHTML = msg('warn', 'Décompresse d\'abord ta ROM.', 'Le site a besoin du fichier <code>.nds</code>, pas de l\'archive.'); return; }
+  if (!/\.nds$/i.test(file.name)) { state.innerHTML = msg('warn', 'Ce n\'est pas une ROM DS.', 'Choisis le fichier <code>.nds</code> de Boundless Black 2.'); return; }
+  busy = true;
+  progress('Lecture de ' + file.name + '…');
+  let buf;
+  try { buf = await file.arrayBuffer(); }
+  catch (e) { busy = false; state.innerHTML = msg('err', 'Impossible de lire ce fichier.', 'Ton appareil manque peut-être de mémoire : essaie sur un ordinateur.'); return; }
+  onWorker = (m) => {
+    if (m.type === 'progress') setP(m.f, 'Identification de ta ROM…');
+    else if (m.type === 'identified') { busy = false; romCrc = m.crc; identified(file.name, m.crc); }
+    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Erreur', esc(m.message)); }
+  };
+  worker.postMessage({ type: 'identify', buffer: buf }, [buf]);
+}
+
+function identified(name, crc) {
+  const mine = list.filter((p) => p.crc_rom_anglaise === crc);
+  if (!mine.length) {
+    const fr = list.find((p) => p.crc_rom_fr === crc);
+    state.innerHTML = fr
+      ? msg('ok', 'Cette ROM est déjà en français !', 'C\'est la traduction ' + esc(fr.version) + ' pour la ' + esc(fr.hack) + '. Pour changer de version du patch, dépose ta ROM <b>anglaise</b>.')
+      : msg('warn', 'Cette ROM n\'est pas reconnue.', 'Son empreinte est <code>' + esc(crc) + '</code>. Il faut la ROM <b>anglaise</b> de Boundless Black 2, sans aucun patch ni modification, dans une des versions prises en charge ci-dessous. Si ta version du hack est plus récente, le patch arrive bientôt : surveille le Discord.');
+    return;
+  }
+  const hack = mine[0].hack;
+  state.innerHTML = msg('ok', 'ROM reconnue : Boundless Black 2 ' + esc(hack) + ' (anglaise)', '')
+    + '<fieldset class="choices"><legend>Choisis la version de la traduction</legend>'
+    + mine.map((p, i) => '<label class="choice' + (p.recommande ? ' rec' : '') + '"><input type="radio" name="v" value="' + i + '"' + (p.recommande ? ' checked' : '') + '>'
+      + '<span><span class="v">' + esc(p.version) + '</span><small>Patch de ' + mb(p.taille) + ' · ROM française <code>' + esc(p.crc_rom_fr) + '</code></small></span>'
+      + (p.recommande ? '<span class="badge">Recommandé · dernière version</span>' : '<span class="badge old">Ancienne version</span>') + '</label>').join('')
+    + '</fieldset><div class="row"><button class="btn" id="go" type="button">Créer la ROM française</button></div>';
+  $('#go').addEventListener('click', () => run(mine[+document.querySelector('input[name=v]:checked').value]));
+}
+
+async function run(p) {
+  if (busy) return;
+  busy = true;
+  progress('Téléchargement du patch ' + p.version + '…');
+  let patch;
+  try {
+    const r = await fetch('patchs/' + encodeURIComponent(p.fichier));
+    if (!r.ok) throw new Error();
+    const reader = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; setP(0.25 * got / p.taille); }
+    patch = new Uint8Array(got); let o = 0; for (const x of parts) { patch.set(x, o); o += x.length; }
+  } catch (e) { busy = false; state.innerHTML = msg('err', 'Le patch ne se télécharge pas.', 'Vérifie ta connexion et réessaie.'); return; }
+  onWorker = (m) => {
+    if (m.type === 'progress') setP(0.25 + 0.75 * m.f, m.step === 'verify' ? 'Vérification de la ROM française…' : 'Traduction de ta ROM…');
+    else if (m.type === 'done') { busy = false; done(p, m); }
+    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Le patch n\'a pas pu être appliqué.', esc(m.message)); }
+  };
+  worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc }, [patch.buffer]);
+}
+
+function done(p, m) {
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(new Blob([m.buffer], { type: 'application/octet-stream' }));
+  const name = 'Boundless Black 2 ' + p.hack + ' FR (' + p.version + ').nds';
+  state.innerHTML = msg('ok', 'Ta ROM française est prête !', 'Traduction ' + esc(p.version) + ', vérifiée (empreinte <code>' + esc(m.crc) + '</code>).')
+    + '<div class="row"><a class="btn" id="dl" download="' + esc(name) + '" href="' + url + '">Télécharger ' + esc(name) + '</a></div>'
+    + '<p>Tu as déjà une partie ? Ferme le jeu, puis donne à ta sauvegarde le même nom que la nouvelle ROM, en gardant son extension. <a href="guide.html#sauvegarde">Où trouver ma sauvegarde</a></p>';
+  $('#dl').click();
+}
+}</script>
+</body>
+</html>
