@@ -8,15 +8,7 @@
 <link rel="icon" href="logo.gif">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
-<script>{
-// Va directement à la langue déjà choisie, ou à celle du navigateur ; ?choisir affiche toujours la liste.
-const langs = {{langues|js}}, codes = langs.map((l) => l.code);
-let pick = null;
-try { pick = localStorage.getItem('langue'); } catch (e) {}
-if (!codes.includes(pick)) pick = (navigator.languages || [navigator.language]).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => codes.includes(l));
-if (pick && !/[?&]choisir/.test(location.search)) location.replace(pick + '/');
-window.LANGS = langs;
-}</script>
+<script>window.LANGS = {{langues|js}};</script>
 <style>
 :root{color-scheme:light;--bg:#eef5fa;--panel:#fff;--ink:#0d1b2a;--soft:#46586b;--ice:#1677c9;--ice2:#7cc8ff;--line:#cfdde9;--deep:#0d1b2a}
 *{box-sizing:border-box}
@@ -42,7 +34,6 @@ const ul = document.getElementById('l');
 for (const l of window.LANGS) {
   const li = document.createElement('li'), a = document.createElement('a');
   a.href = l.code + '/'; a.textContent = l.nom; a.lang = l.code;
-  a.addEventListener('click', () => { try { localStorage.setItem('langue', l.code); } catch (e) {} });
   li.append(a); ul.append(li);
 }
 }</script>
