@@ -202,6 +202,8 @@ async function run(p) {
 // qui ignore le lien de téléchargement d'un blob) un bouton Partager → Enregistrer dans Fichiers.
 const urls = new Map();
 function offer(box, file, head, after) {
+  // le fichier écrit sur le disque du site (OPFS) n'a pas de type : sans type binaire, Chrome Android le renomme en .txt
+  file = new File([file], file.name, { type: 'application/octet-stream' });  // référence le fichier, sans le recopier
   if (urls.has(box)) URL.revokeObjectURL(urls.get(box));
   const href = URL.createObjectURL(file), name = file.name;
   urls.set(box, href);
