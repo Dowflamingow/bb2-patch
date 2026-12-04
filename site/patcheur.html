@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boundless Black 2 en français · Patcheur</title>
-<meta name="description" content="Patche ta ROM anglaise de Boundless Black 2 en français, directement dans ton navigateur.">
-<link rel="icon" href="logo.gif">
+<title>{{titre}}</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="../logo.gif">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, direct, for players who just want the French game
+/* VOICE: friendly, direct, for players who just want the game in their language
    IDEA: the guide's look (black cover, ice blue, logo) with the patcher as the page itself
    PICTURE: the drop zone and its live states are the picture; the logo sits beside the title
    COLOUR and TYPE: Kyurem ice blue on deep black, light page below; Nunito Sans throughout
@@ -53,6 +53,7 @@ a{color:var(--ice)}
 code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#eef3f7;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.note p{margin:0;color:var(--soft)}
+.lang{color:var(--ice2);font-weight:700}
 .supported{color:var(--soft);font-size:15px;margin:14px 0 0}
 footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin-top:40px}footer a{color:var(--ice2)}
 @media(max-width:700px){.cover .wrap,.notes{grid-template-columns:minmax(0,1fr)}.cover img{display:none}.choice{grid-template-columns:auto minmax(0,1fr)}.choice .badge{grid-column:2;justify-self:start}}
@@ -63,115 +64,117 @@ footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin
 
 <header class="cover"><div class="wrap">
   <div>
-    <span class="tag">Traduction française de Boundless Black 2</span>
-    <h1>Joue à Boundless Black 2 en français</h1>
-    <p>Dépose ta ROM anglaise du hack : le site reconnaît sa version, te propose le patch français qui va avec, et te rend la ROM française. Tout se passe dans ton navigateur, ta ROM n'est envoyée nulle part.</p>
-    <div class="top"><a href="guide.html">Guide complet</a><a href="guide.html#sauvegarde">Garder ma sauvegarde</a><a href="https://discord.gg/BYGaanxGUK">Discord</a></div>
+    <span class="tag">{{tag}}</span>
+    <h1>{{h1}}</h1>
+    <p>{{intro}}</p>
+    <div class="top"><a href="guide.html">{{lien_guide}}</a><a href="guide.html#sauvegarde">{{lien_sauvegarde}}</a><a href="{discord}">Discord</a><a href="../?choisir" class="lang" lang="en">🌐 {{nom}} · Language</a></div>
   </div>
-  <img src="logo.gif" alt="" width="32" height="32">
+  <img src="../logo.gif" alt="" width="32" height="32">
 </div></header>
 
 <main class="wrap">
   <section class="panel" aria-labelledby="t">
-    <h2 id="t">Patcher ma ROM</h2>
+    <h2 id="t">{{h_patcher}}</h2>
     <label class="drop" id="drop">
       <input type="file" id="file" accept=".nds">
-      <b>Dépose ta ROM anglaise ici</b>
-      <span>ou clique pour la choisir · fichier <code>.nds</code> de Boundless Black 2, non modifié</span>
+      <b>{{depose_t}}</b>
+      <span>{{depose_p}}</span>
     </label>
     <div class="state" id="state" aria-live="polite"></div>
     <p class="supported" id="supported"></p>
   </section>
 
   <div class="notes">
-    <div class="note"><h3>Aucune ROM fournie</h3><p>Le site contient seulement les patchs de traduction. Il te faut ta propre ROM anglaise du hack.</p></div>
-    <div class="note"><h3>Patchs officiels</h3><p>Les seuls patchs officiels sont ceux de ce site et du <a href="https://discord.gg/BYGaanxGUK">Discord</a>. Chaque ROM créée est vérifiée par son empreinte.</p></div>
-    <div class="note"><h3>Un problème ?</h3><p>Signale-le dans le salon <b>#fr</b> du <a href="https://discord.gg/BYGaanxGUK">Discord</a>, avec la version et une capture d'écran.</p></div>
+    <div class="note"><h3>{{note1_t}}</h3><p>{{note1_p}}</p></div>
+    <div class="note"><h3>{{note2_t}}</h3><p>{{note2_p}}</p></div>
+    <div class="note"><h3>{{note3_t}}</h3><p>{{note3_p}}</p></div>
   </div>
 </main>
 
 <footer><div class="wrap">
-  Boundless Black 2 est un hack de <b>Magickappy</b>. Traduction française : <b>Dowflamingow</b>, avec l'aide des joueurs pour leurs retours.
-  Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Ce site est gratuit et ne contient aucune ROM.
+  {{credits}}
+  {{pied}}
 </div></footer>
 
 <script>{
+const LANG = '{code}', T = {{js}};
 const $ = (s) => document.querySelector(s);
 const state = $('#state'), drop = $('#drop'), input = $('#file');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
-let list = [], romCrc = null, busy = false, url = null;
-const worker = new Worker('worker.js');
+// T.x avec {nom} remplacés par vars (déjà échappés si besoin)
+const f = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+const mb = (n) => (n / 1048576).toFixed(1).replace('.', T.decimal) + ' ' + T.mo;
+let list = [], all = [], romCrc = null, busy = false, url = null;
+const worker = new Worker('../worker.js');
 let onWorker = () => {};
 worker.onmessage = (e) => onWorker(e.data);
 
 const msg = (kind, title, body) => '<div class="msg ' + kind + '"><b>' + title + '</b>' + (body || '') + '</div>';
+const errMsg = (m) => esc(T.err[m.code] || m.code) + (m.detail ? ' (' + esc(m.detail) + ')' : '');
 const progress = (label) => { state.innerHTML = '<p id="pl">' + label + '</p><div class="bar"><i id="pb"></i></div>'; };
-const setP = (f, label) => { const b = $('#pb'); if (b) b.style.width = Math.round(f * 100) + '%'; if (label) $('#pl').textContent = label; };
+const setP = (x, label) => { const b = $('#pb'); if (b) b.style.width = Math.round(x * 100) + '%'; if (label) $('#pl').textContent = label; };
 
-fetch('patchs/patchs.json').then((r) => r.json()).then((j) => {
-  list = j;
-  const hacks = [...new Set(list.map((p) => p.hack))];
-  $('#supported').textContent = 'Versions du hack prises en charge : ' + hacks.join(', ') + '.';
-}).catch(() => { state.innerHTML = msg('err', 'La liste des patchs ne se charge pas.', 'Recharge la page.'); });
+fetch('../patchs/patchs.json').then((r) => r.json()).then((j) => {
+  all = j; list = j.filter((p) => p.langue === LANG);
+  $('#supported').textContent = f(T.supported, { list: [...new Set(list.map((p) => p.hack))].join(', ') });
+}).catch(() => { state.innerHTML = msg('err', T.list_fail_t, T.list_fail_p); });
 
 input.addEventListener('change', () => input.files[0] && load(input.files[0]));
 ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
 
-async function load(file) {
+function load(file) {
   if (busy) return;
   input.value = '';
-  if (/\.(zip|7z|rar)$/i.test(file.name)) { state.innerHTML = msg('warn', 'Décompresse d\'abord ta ROM.', 'Le site a besoin du fichier <code>.nds</code>, pas de l\'archive.'); return; }
-  if (!/\.nds$/i.test(file.name)) { state.innerHTML = msg('warn', 'Ce n\'est pas une ROM DS.', 'Choisis le fichier <code>.nds</code> de Boundless Black 2.'); return; }
+  if (/\.(zip|7z|rar)$/i.test(file.name)) { state.innerHTML = msg('warn', T.zip_t, T.zip_p); return; }
+  if (!/\.nds$/i.test(file.name)) { state.innerHTML = msg('warn', T.pas_nds_t, T.pas_nds_p); return; }
   busy = true;
-  progress('Lecture de ' + file.name + '…');
+  progress(esc(f(T.lecture, { name: file.name })));
   onWorker = (m) => {
-    if (m.type === 'progress') setP(m.f, 'Identification de ta ROM…');
-    else if (m.type === 'identified') { busy = false; romCrc = m.crc; identified(file.name, m.crc); }
-    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Erreur', esc(m.message)); }
+    if (m.type === 'progress') setP(m.f, T.identification);
+    else if (m.type === 'identified') { busy = false; romCrc = m.crc; identified(m.crc); }
+    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', T.erreur, errMsg(m)); }
   };
   worker.postMessage({ type: 'identify', file });
 }
 
-function identified(name, crc) {
+function identified(crc) {
   const mine = list.filter((p) => p.crc_rom_anglaise === crc);
   if (!mine.length) {
-    const fr = list.find((p) => p.crc_rom_fr === crc);
-    state.innerHTML = fr
-      ? msg('ok', 'Cette ROM est déjà en français !', 'C\'est la traduction ' + esc(fr.version) + ' pour la ' + esc(fr.hack) + '. Pour changer de version du patch, dépose ta ROM <b>anglaise</b>.')
-      : msg('warn', 'Cette ROM n\'est pas reconnue.', 'Son empreinte est <code>' + esc(crc) + '</code>. Il faut la ROM <b>anglaise</b> de Boundless Black 2, sans aucun patch ni modification, dans une des versions prises en charge ci-dessous. Si ta version du hack est plus récente, le patch arrive bientôt : surveille le Discord.');
+    const done = all.find((p) => p.crc_rom_traduite === crc);
+    state.innerHTML = done
+      ? msg('ok', T.deja_t, f(T.deja_p, { langue: esc(done.langue_nom), v: esc(done.version), h: esc(done.hack) }))
+      : msg('warn', T.inconnue_t, f(T.inconnue_p, { crc: esc(crc) }));
     return;
   }
-  const hack = mine[0].hack;
-  state.innerHTML = msg('ok', 'ROM reconnue : Boundless Black 2 ' + esc(hack) + ' (anglaise)', '')
-    + '<fieldset class="choices"><legend>Choisis la version de la traduction</legend>'
+  state.innerHTML = msg('ok', f(T.reconnue, { h: esc(mine[0].hack) }), '')
+    + '<fieldset class="choices"><legend>' + T.choisis + '</legend>'
     + mine.map((p, i) => '<label class="choice' + (p.recommande ? ' rec' : '') + '"><input type="radio" name="v" value="' + i + '"' + (p.recommande ? ' checked' : '') + '>'
-      + '<span><span class="v">' + esc(p.version) + '</span><small>Patch de ' + mb(p.taille) + ' · ROM française <code>' + esc(p.crc_rom_fr) + '</code></small></span>'
-      + (p.recommande ? '<span class="badge">Recommandé · dernière version</span>' : '<span class="badge old">Ancienne version</span>') + '</label>').join('')
-    + '</fieldset><div class="row"><button class="btn" id="go" type="button">Créer la ROM française</button></div>';
+      + '<span><span class="v">' + esc(p.version) + '</span><small>' + f(T.taille, { taille: mb(p.taille), crc: esc(p.crc_rom_traduite) }) + '</small></span>'
+      + (p.recommande ? '<span class="badge">' + T.recommande + '</span>' : '<span class="badge old">' + T.ancienne + '</span>') + '</label>').join('')
+    + '</fieldset><div class="row"><button class="btn" id="go" type="button">' + T.creer + '</button></div>';
   $('#go').addEventListener('click', () => run(mine[+document.querySelector('input[name=v]:checked').value]));
 }
 
 async function run(p) {
   if (busy) return;
   busy = true;
-  progress('Téléchargement du patch ' + p.version + '…');
+  progress(esc(f(T.telechargement, { v: p.version })));
   let patch;
   try {
-    const r = await fetch('patchs/' + encodeURIComponent(p.fichier));
+    const r = await fetch('../patchs/' + p.fichier.split('/').map(encodeURIComponent).join('/'));
     if (!r.ok) throw new Error();
     const reader = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; setP(0.25 * got / p.taille); }
     patch = new Uint8Array(got); let o = 0; for (const x of parts) { patch.set(x, o); o += x.length; }
-  } catch (e) { busy = false; state.innerHTML = msg('err', 'Le patch ne se télécharge pas.', 'Vérifie ta connexion et réessaie.'); return; }
+  } catch (e) { busy = false; state.innerHTML = msg('err', T.dl_echec_t, T.dl_echec_p); return; }
   onWorker = (m) => {
-    if (m.type === 'progress') setP(0.25 + 0.75 * m.f, { verify: 'Vérification de la ROM française…', save: 'Enregistrement…' }[m.step] || 'Traduction de ta ROM…');
+    if (m.type === 'progress') setP(0.25 + 0.75 * m.f, { verify: T.verification, save: T.enregistrement }[m.step] || T.traduction);
     else if (m.type === 'done') { busy = false; done(p, m); }
-    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Le patch n\'a pas pu être appliqué.', esc(m.message)); }
+    else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', T.echec_t, errMsg(m)); }
   };
-  worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc, name: 'Boundless Black 2 ' + p.hack + ' FR (' + p.version + ').nds' }, [patch.buffer]);
+  worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc, name: 'Boundless Black 2 ' + p.hack + ' ' + LANG.toUpperCase() + ' (' + p.version + ').nds' }, [patch.buffer]);
 }
 
 function done(p, m) {
@@ -181,12 +184,11 @@ function done(p, m) {
   // iPhone/iPad (Chrome surtout) ignorent le lien de téléchargement d'un blob : on passe par le menu Partager → Enregistrer dans Fichiers.
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const share = ios && navigator.canShare && navigator.canShare({ files: [file] });
-  state.innerHTML = msg('ok', 'Ta ROM française est prête !', 'Traduction ' + esc(p.version) + ', vérifiée (empreinte <code>' + esc(m.crc) + '</code>).')
-    + '<div class="row">' + (share ? '<button class="btn" id="sh" type="button">Enregistrer dans Fichiers</button>' : '')
-    + '<a class="btn' + (share ? ' ghost' : '') + '" id="dl" download="' + esc(name) + '" href="' + url + '">Télécharger ' + esc(name) + '</a></div>'
-    + (share ? '<p>Sur iPhone/iPad : touche <b>Enregistrer dans Fichiers</b>, puis choisis <b>Enregistrer dans Fichiers</b> dans le menu qui s\'ouvre.</p>'
-      : ios ? '<p>Sur iPhone/iPad, si rien ne se télécharge, ouvre ce site dans <b>Safari</b>.</p>' : '')
-    + '<p>Tu as déjà une partie ? Ferme le jeu, puis donne à ta sauvegarde le même nom que la nouvelle ROM, en gardant son extension. <a href="guide.html#sauvegarde">Où trouver ma sauvegarde</a></p>';
+  state.innerHTML = msg('ok', T.prete_t, f(T.prete_p, { v: esc(p.version), crc: esc(m.crc) }))
+    + '<div class="row">' + (share ? '<button class="btn" id="sh" type="button">' + T.partager + '</button>' : '')
+    + '<a class="btn' + (share ? ' ghost' : '') + '" id="dl" download="' + esc(name) + '" href="' + url + '">' + esc(f(T.telecharger, { name })) + '</a></div>'
+    + (share ? '<p>' + T.partager_aide + '</p>' : ios ? '<p>' + T.ios_safari + '</p>' : '')
+    + '<p>' + T.sauvegarde + '</p>';
   if (share) $('#sh').addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));
   else $('#dl').click();
 }

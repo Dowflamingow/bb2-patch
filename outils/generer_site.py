@@ -1,13 +1,17 @@
-"""Construit _site/ : les pages de site/ + tous les patchs de patchs/ + patchs.json (la liste que lit le patcheur).
+"""Construit _site/ : une page par langue à partir d'un seul modèle, tous les patchs et la liste patchs.json.
 
-Nom attendu d'un patch : « Boundless Black 2 v1.0.9 - Traduction FR (RC3).bps »
+- site/patcheur.html et site/guide.html sont les modèles communs à toutes les langues : {{cle}} y est remplacé par le
+  texte de langues/<code>.json (le français sert de base : une clé absente d'une langue reprend le texte français).
+  Un bloc <!--si:cle--> ... <!--fin:cle--> disparaît quand le texte de cette clé est vide.
+- patchs/<code>/ contient les patchs de chaque langue, nommés « Boundless Black 2 v1.0.9 - <Langue> (RC3).bps »
   -> version du hack v1.0.9, version du patch RC3. Les empreintes (CRC32) sont lues dans le patch lui-même.
 Lancé automatiquement par GitHub à chaque envoi ; en local : python outils/generer_site.py"""
-import hashlib, json, re, shutil, struct, sys, zlib
+import hashlib, html, json, re, shutil, struct, sys, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r'v(\d+(?:\.\d+)+).*\((.+)\)\.bps$', re.I)
+ASSETS = ['bps.js', 'worker.js', 'logo.gif']
 
 
 def rank(label):
@@ -18,35 +22,93 @@ def rank(label):
     return (kind, n)
 
 
-def main():
-    out = ROOT / '_site'
-    shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(ROOT / 'site', out)
-    (out / 'patchs').mkdir()
+def read_patches(code, nom, out):
     patches, bad = [], []
-    for f in sorted((ROOT / 'patchs').glob('*.bps')):
+    (out / 'patchs' / code).mkdir(parents=True)
+    for f in sorted((ROOT / 'patchs' / code).glob('*.bps')):
         m = NAME.search(f.name)
         b = f.read_bytes()
         if not m or b[:4] != b'BPS1' or zlib.crc32(b[:-4]) != struct.unpack('<I', b[-4:])[0]:
-            bad.append(f.name); continue
+            bad.append(code + '/' + f.name); continue
         src, tgt = struct.unpack('<II', b[-12:-4])
-        patches.append({'fichier': f.name, 'hack': 'v' + m.group(1), 'version': m.group(2).strip(),
-                        'crc_rom_anglaise': '%08X' % src, 'crc_rom_fr': '%08X' % tgt,
+        patches.append({'langue': code, 'langue_nom': nom, 'fichier': code + '/' + f.name, 'hack': 'v' + m.group(1),
+                        'version': m.group(2).strip(), 'crc_rom_anglaise': '%08X' % src, 'crc_rom_traduite': '%08X' % tgt,
                         'taille': len(b), 'sha256': hashlib.sha256(b).hexdigest()})
-        shutil.copy2(f, out / 'patchs' / f.name)
-    if bad:
-        sys.exit('Patchs ignorés (nom ou fichier invalide) : ' + ', '.join(bad) +
-                 '\nNom attendu : « Boundless Black 2 v1.0.9 - Traduction FR (RC3).bps »')
+        shutil.copy2(f, out / 'patchs' / code / f.name)
     hack_key = lambda p: [int(x) for x in p['hack'][1:].split('.')]
     patches.sort(key=lambda p: (hack_key(p), rank(p['version'])), reverse=True)
     for p in patches:  # la plus récente de chaque version du hack est recommandée
         p['recommande'] = p is next(q for q in patches if q['crc_rom_anglaise'] == p['crc_rom_anglaise'])
-    (out / 'patchs' / 'patchs.json').write_text(json.dumps(patches, ensure_ascii=False, indent=1), encoding='utf-8')
+    return patches, bad
+
+
+def render(template, t, variables):
+    """Remplit un modèle : blocs conditionnels, {{cle}} (HTML), {{cle|js}} (chaîne JSON), puis {variable}."""
+    def block(m):
+        return m.group(2) if t.get(m.group(1)) else ''
+    s = re.sub(r'<!--si:(\w+)-->(.*?)<!--fin:\1-->', block, template, flags=re.S)
+
+    def key(m):
+        if m.group(1) not in t:
+            sys.exit('Clé de traduction inconnue : ' + m.group(1))
+        v = t[m.group(1)]
+        return json.dumps(v, ensure_ascii=False).replace('</', '<\\/') if m.group(2) else str(v)
+    s = re.sub(r'\{\{(\w+)(\|js)?\}\}', key, s)
+    return re.sub(r'\{(\w+)\}', lambda m: str(variables.get(m.group(1), m.group(0))), s)
+
+
+def main():
+    out = ROOT / '_site'
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir()
+    for a in ASSETS:
+        shutil.copy2(ROOT / 'site' / a, out / a)
+    base = json.loads((ROOT / 'langues' / 'fr.json').read_text(encoding='utf-8'))
+    tpl = {n: (ROOT / 'site' / n).read_text(encoding='utf-8') for n in ('patcheur.html', 'guide.html')}
+    langs, all_patches, bad = [], [], []
+    codes = ['fr'] + sorted(p.stem for p in (ROOT / 'langues').glob('*.json') if p.stem != 'fr')
+    for code in codes:
+        own = json.loads((ROOT / 'langues' / (code + '.json')).read_text(encoding='utf-8'))
+        missing = [k for k in base if k not in own]
+        if missing and code != 'fr':
+            print('[%s] textes repris du français : %s' % (code, ', '.join(missing)))
+        t = {**base, **own, 'js': {**base['js'], **own.get('js', {})}, 'err': {**base['err'], **own.get('err', {})}}
+        patches, b = read_patches(code, t['nom'], out)
+        bad += b
+        all_patches += patches
+        langs.append({'code': code, 'nom': t['nom']})
+        if not patches:
+            print('[%s] aucun patch : page non publiée' % code); continue
+        last = patches[0]
+        # onglet Versions et onglet Vérifier : générés depuis la liste des patchs
+        t['versions_liste'] = ''.join('<div><b>%s</b><span>%s</span></div>' % (
+            html.escape(p['version']), t['journal'].get(p['version']) or t['version_defaut'].replace('{hack}', p['hack']))
+            for p in patches)
+        t['js'] = json.dumps({**t['js'], 'err': t['err']}, ensure_ascii=False).replace('</', '<\\/')
+        variables = {'code': code, 'CODE': code.upper(), 'latest': last['version'], 'hack': last['hack'],
+                     'crc_en': last['crc_rom_anglaise'], 'crc_tr': last['crc_rom_traduite'], 'sha': last['sha256'],
+                     'discord': t['discord'], 'salon': t['salon']}
+        d = out / code
+        d.mkdir()
+        (d / 'index.html').write_text(render(tpl['patcheur.html'], t, variables), encoding='utf-8')
+        (d / 'guide.html').write_text(render(tpl['guide.html'], t, variables), encoding='utf-8')
+        for p in patches:
+            print('%-3s %-8s %-8s ROM %s -> %s%s' % (code, p['hack'], p['version'], p['crc_rom_anglaise'],
+                                                    p['crc_rom_traduite'], '  (recommandé)' if p['recommande'] else ''))
+    if bad:
+        sys.exit('Patchs refusés (nom ou fichier invalide) : ' + ', '.join(bad) +
+                 '\nNom attendu : « Boundless Black 2 v1.0.9 - Deutsch (v0.15).bps »')
+    assert all_patches, 'aucun patch dans patchs/'
+    published = [l for l in langs if any(p['langue'] == l['code'] for p in all_patches)]
+    (out / 'patchs' / 'patchs.json').write_text(json.dumps(all_patches, ensure_ascii=False, indent=1), encoding='utf-8')
+    (out / 'langues.json').write_text(json.dumps(langs, ensure_ascii=False), encoding='utf-8')
+    (out / 'index.html').write_text((ROOT / 'site' / 'accueil.html').read_text(encoding='utf-8')
+                                    .replace('{{langues|js}}', json.dumps(published, ensure_ascii=False)), encoding='utf-8')
+    (out / 'admin').mkdir()
+    shutil.copy2(ROOT / 'site' / 'admin.html', out / 'admin' / 'index.html')
+    if (ROOT / 'admin' / 'cle.json').exists():
+        shutil.copy2(ROOT / 'admin' / 'cle.json', out / 'admin' / 'cle.json')
     (out / '.nojekyll').write_text('')
-    for p in patches:
-        print('%-8s %-8s ROM %s -> FR %s%s' % (p['hack'], p['version'], p['crc_rom_anglaise'], p['crc_rom_fr'],
-                                              '  (recommandé)' if p['recommande'] else ''))
-    assert patches, 'aucun patch dans patchs/'
 
 
 if __name__ == '__main__':

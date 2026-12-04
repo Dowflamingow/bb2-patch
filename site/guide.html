@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Guide · Boundless Black 2 en français</title>
-<link rel="icon" href="logo.gif">
+<title>{{g_titre}}</title>
+<link rel="icon" href="../logo.gif">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -57,99 +57,78 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media(max-width:900px){.nav{position:static}}
 @media(max-width:760px){.cover .wrap,.grid3{grid-template-columns:minmax(0,1fr)}.tl div{grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <body>
 
 <header class="band cover"><div class="wrap">
   <div>
-    <span class="tag">Version candidate RC3 · pour Boundless Black 2 v1.0.9</span>
-    <h1>Boundless Black 2, entièrement en français</h1>
-    <p>Un patch de traduction complet pour le hack Boundless Black 2 : menus, dialogues, combats, Pokédex, Navi-Dex et écran titre. Il s'applique sur la ROM anglaise du hack et crée une nouvelle ROM française, sans toucher à l'originale.</p>
-    <p><a class="cta" href="./">Patcher ma ROM en ligne</a></p>
-    <p class="note" style="color:#8fa3b6">Boundless Black 2 est un hack de <b>Magickappy</b>. Traduction française : <b>Dowflamingow</b>, avec l'aide des joueurs pour leurs retours. Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Le patch est gratuit et ne contient aucune ROM.</p>
+    <span class="tag">{{g_tag}}</span>
+    <h1>{{g_h1}}</h1>
+    <p>{{g_intro}}</p>
+    <p><a class="cta" href="./">{{g_cta}}</a></p>
+    <p class="note" style="color:#8fa3b6">{{credits}} {{pied}}</p>
   </div>
-  <div class="fig"><img src="logo.gif" alt="Logo animé de Boundless Black 2" width="32" height="32"></div>
+  <div class="fig"><img src="../logo.gif" alt="{{g_logo_alt}}" width="32" height="32"></div>
 </div></header>
 
-<nav class="nav" aria-label="Rubriques"><div class="scroll">
-  <a href="#installer">Installer</a><a href="#sauvegarde">Ma sauvegarde</a><a href="#traduit">Ce qui est traduit</a>
-  <a href="#versions">Versions</a><a href="#limites">Limites</a><a href="#verifier">Vérifier le fichier</a><a href="#signaler">Signaler un problème</a>
+<nav class="nav" aria-label="{{g_rubriques}}"><div class="scroll">
+  <a href="#installer">{{nav_installer}}</a><a href="#sauvegarde">{{nav_sauvegarde}}</a><!--si:traduit_html--><a href="#traduit">{{nav_traduit}}</a><!--fin:traduit_html-->
+  <a href="#versions">{{nav_versions}}</a><!--si:limites_html--><a href="#limites">{{nav_limites}}</a><!--fin:limites_html--><a href="#verifier">{{nav_verifier}}</a><a href="#signaler">{{nav_signaler}}</a>
 </div></nav>
 
 <main>
 <section class="band" id="installer"><div class="wrap install">
-  <h2>Installer le patch</h2>
-  <p class="need"><b>Le plus simple :</b> le <a href="./">patcheur en ligne</a>. Dépose ta ROM anglaise, il choisit le bon patch et te rend la ROM française. Sinon, voici comment faire avec Rom Patcher JS :</p>
-  <p class="need"><b>Il te faut :</b> la ROM anglaise de Boundless Black 2 <b>v1.0.9</b> et le patch de la traduction (fichier <code style="flex:none">.bps</code>), à télécharger dans le fil de la traduction française sur le <a href="https://discord.gg/BYGaanxGUK">Discord du hack</a>.</p>
-  <div class="official"><b>Seuls les patchs de ce site et du Discord sont officiels.</b> Un patch trouvé ailleurs peut avoir été modifié : télécharge-le ici ou sur <a href="https://discord.gg/BYGaanxGUK">le Discord</a>, puis compare son empreinte dans l'onglet <a href="#verifier">Vérifier le fichier</a>.</div>
+  <h2>{{i_h}}</h2>
+  <p class="need">{{i_simple}}</p>
+  <p class="need">{{i_besoin}}</p>
+  <div class="official">{{i_officiel}}</div>
   <ol class="steps">
-    <li><b>Prends la ROM anglaise</b> de Boundless Black 2 v1.0.9, non modifiée (.nds, 512 Mo). Aucune ROM n'est fournie.</li>
-    <li><b>Ouvre <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a></b> dans ton navigateur, sans rien installer. Ou utilise Floating IPS (Flips) sur PC.</li>
-    <li><b>Choisis la ROM anglaise</b> dans « ROM file », puis le patch <code style="flex:none">.bps</code> dans « Patch file ».</li>
-    <li><b>Clique « Apply patch »</b> et enregistre la ROM française. Ta ROM anglaise n'est jamais modifiée.</li>
+    <li>{{i_etape1}}</li>
+    <li>{{i_etape2}}</li>
+    <li>{{i_etape3}}</li>
+    <li>{{i_etape4}}</li>
   </ol>
-  <a class="video" href="https://youtu.be/AUkoWDY1qH8"><span class="play" aria-hidden="true"></span><span><b>Tu bloques ? Regarde le tuto vidéo</b><br>Toute l'installation pas à pas, sur YouTube.</span></a>
-  <p class="note">Le fichier .bps n'est pas un programme : c'est une liste de différences entre deux ROM. Il ne s'exécute jamais et ne peut pas contenir de virus.</p>
+  <!--si:video_url--><a class="video" href="{{video_url}}"><span class="play" aria-hidden="true"></span><span><b>{{video_t}}</b><br>{{video_p}}</span></a><!--fin:video_url-->
+  <p class="note">{{i_note}}</p>
 </div></section>
 
 <section class="band" id="sauvegarde"><div class="wrap">
-  <h2>Garder ma partie en cours</h2>
-  <p style="max-width:70ch">Ta sauvegarde de la version anglaise (v1.0.9) fonctionne avec la version française. Ferme d'abord le jeu dans ton émulateur (sinon il peut réécrire la sauvegarde), fais une copie, puis donne à la sauvegarde <b>le même nom que la ROM française</b>, en gardant son extension.</p>
-  <table class="stack"><thead><tr><th>Émulateur ou console</th><th>Où est la sauvegarde</th></tr></thead><tbody>
-    <tr><td>melonDS, NO$GBA</td><td>Fichier .sav à côté de la ROM</td></tr>
-    <tr><td>DeSmuME</td><td>Fichier .dsv dans le dossier « Battery »</td></tr>
-    <tr><td>DraStic (Android)</td><td>Fichier .dsv dans le dossier « backup » de DraStic</td></tr>
-    <tr><td>TWiLight Menu++, nds-bootstrap (3DS, DSi)</td><td>Fichier .sav dans le dossier « saves »</td></tr>
+  <h2>{{s_h}}</h2>
+  <p style="max-width:70ch">{{s_p}}</p>
+  <table class="stack"><thead><tr><th>{{s_col1}}</th><th>{{s_col2}}</th></tr></thead><tbody>
+    <tr><td>melonDS, NO$GBA</td><td>{{s_melon}}</td></tr>
+    <tr><td>DeSmuME</td><td>{{s_desmume}}</td></tr>
+    <tr><td>DraStic (Android)</td><td>{{s_drastic}}</td></tr>
+    <tr><td>TWiLight Menu++, nds-bootstrap (3DS, DSi)</td><td>{{s_twilight}}</td></tr>
   </tbody></table>
-  <p class="note">Les Pokémon déjà capturés sans surnom gardent leur nom anglais jusqu'à leur évolution (le jeu a enregistré leur nom à la capture). Ceux capturés ensuite ont leur nom français. Ton nom et tes surnoms ne changent pas.</p>
+  <p class="note">{{s_note}}</p>
 </div></section>
-
+<!--si:traduit_html-->
 <section class="band" id="traduit"><div class="wrap">
-  <h2>Ce qui est traduit, et d'où vient le texte</h2>
-  <p style="max-width:70ch">Tout le jeu est en français. Le texte vient de trois sources, toujours en privilégiant l'officiel :</p>
-  <div class="grid3">
-    <div class="card"><div class="k">Le jeu de base</div><p>La traduction officielle française de Pokémon Noire 2, reprise telle quelle : histoire, menus, combats, images de l'écran de combat et de l'écran titre.</p></div>
-    <div class="card"><div class="k">Pokémon, capacités, objets</div><p>Les noms et descriptions officiels français des jeux récents (via PokeAPI et Poképédia), y compris pour les Pokémon, talents et formes ajoutés par le hack.</p></div>
-    <div class="card"><div class="k">Le contenu propre au hack</div><p>Les dialogues, personnages et lieux ajoutés par le hack ont été traduits avec l'aide d'une IA, puis vérifiés : codes du jeu, longueur des textes, noms officiels, essais en jeu.</p></div>
-  </div>
-  <p class="note">Aussi traduits : le Navi-Dex (l'ancien DexNav), les étiquettes de type avec le nouveau type Fée, le bandeau météo en combat et « APPUYEZ SUR START ».</p>
+  {{traduit_html}}
 </div></section>
-
-
-
+<!--fin:traduit_html-->
 <section class="band" id="versions"><div class="wrap">
-  <h2>Les versions</h2>
-  <div class="tl">
-    <div><b>RC3</b><span>Navi-Dex : les lettres É, è et ê s'affichaient comme des symboles (« ’cailles Glacées »). Elles s'écrivent maintenant sans accent dans le Navi-Dex (« Ecailles Glacées »).</span></div>
-    <div><b>RC2</b><span>Compatible avec Boundless Black 2 v1.0.9. Les personnages venus d'autres régions citent la bonne ville d'origine. Noms officiels des lieux de Johto partout. Derniers personnages restés en anglais traduits (Lambda, René, Célia, Luth…).</span></div>
-    <div><b>RC1</b><span>Écran de combat en français, « APPUYEZ SUR START », bandeau MÉTÉO. Noms officiels de Noire 2 (Mélis, Écho, Maître…). Mode Facile. Contrôle complet de la traduction.</span></div>
-    <div><b>Bêta 3</b><span>Navi-Dex traduit, étiquettes de type en français avec FÉE, entrées du Pokédex officielles, capacités au nom trop long de nouveau visibles en combat.</span></div>
-    <div><b>Bêta 2</b><span>Niveaux et PV de nouveau lisibles, noms des objets reçus affichés.</span></div>
-    <div><b>Bêta 1</b><span>Première version publique.</span></div>
-  </div>
+  <h2>{{v_h}}</h2>
+  <div class="tl">{{versions_liste}}</div>
 </div></section>
-
+<!--si:limites_html-->
 <section class="band" id="limites"><div class="wrap">
-  <h2>Limites connues</h2>
-  <ul style="max-width:75ch">
-    <li>Les listes de mots du système de messages (PWT, profil) restent en anglais.</li>
-    <li>Dans le Navi-Dex, seul l'accent é s'affiche (les autres lettres accentuées apparaissent sans accent) ; quelques libellés sont abrégés pour tenir à l'écran.</li>
-    <li>Quelques noms trop longs sont abrégés, comme dans le jeu d'origine (noms de Pokémon limités à 10 lettres, capacités à 15).</li>
-    <li>Le texte ajouté par le hack n'a pas encore été relu en entier par un humain : les corrections sont les bienvenues.</li>
-  </ul>
+  <h2>{{nav_limites}}</h2>
+  {{limites_html}}
 </div></section>
-
+<!--fin:limites_html-->
 <section class="band" id="verifier"><div class="wrap">
-  <h2>Vérifier le fichier</h2>
-  <p style="max-width:70ch">Ces empreintes sont celles du patch officiel, publié sur ce site et sur le Discord : si les tiennes sont différentes, ton fichier n'est pas l'original. Rom Patcher JS affiche le CRC32 d'une ROM ; 7-Zip (clic droit, « CRC SHA ») aussi.</p>
-  <div class="hash"><span>ROM anglaise (CRC32)</span><code>362B6CC1</code><button type="button" data-c="362B6CC1">Copier</button></div>
-  <div class="hash"><span>ROM française obtenue (CRC32)</span><code>0F0A2962</code><button type="button" data-c="0F0A2962">Copier</button></div>
-  <div class="hash"><span>Patch .bps (SHA-256)</span><code>85f5ec04169da3fef1b2ef50ff10fb0d5d9978a932c39da428650642e32aebfe</code><button type="button" data-c="85f5ec04169da3fef1b2ef50ff10fb0d5d9978a932c39da428650642e32aebfe">Copier</button></div>
+  <h2>{{nav_verifier}}</h2>
+  <p style="max-width:70ch">{{c_p}}</p>
+  <div class="hash"><span>{{c_en}}</span><code>{crc_en}</code><button type="button" data-c="{crc_en}">{{c_copier}}</button></div>
+  <div class="hash"><span>{{c_tr}}</span><code>{crc_tr}</code><button type="button" data-c="{crc_tr}">{{c_copier}}</button></div>
+  <div class="hash"><span>{{c_sha}}</span><code>{sha}</code><button type="button" data-c="{sha}">{{c_copier}}</button></div>
 </div></section>
 
 <section class="band" id="signaler"><div class="wrap">
-  <h2>Signaler un problème</h2>
-  <p style="max-width:70ch">Poste ton retour dans le salon <b>#fr</b> du <a href="https://discord.gg/BYGaanxGUK">Discord du hack</a>, pas dans le fil de la traduction : il reste réservé aux annonces et aux téléchargements. Indique : la version (RC3), ton émulateur ou ta console, l'endroit et le personnage, le type de problème (blocage, texte qui déborde, erreur de traduction, texte encore en anglais) et une capture d'écran.</p>
+  <h2>{{nav_signaler}}</h2>
+  <p style="max-width:70ch">{{r_p}}</p>
 </div></section>
 </main>
 <script>{
@@ -165,11 +144,12 @@ addEventListener('hashchange',()=>show(false)); show(true);
 }</script>
 
 <script>{
+const COPY = {{c_copier|js}}, DONE = {{c_copie|js}}, FAIL = {{c_echec|js}};
 for (const b of document.querySelectorAll('button[data-c]')) {
   b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = 'Copié'; }
-    catch (e) { b.textContent = 'Sélectionne le texte'; }
-    setTimeout(() => { b.textContent = 'Copier'; }, 1600);
+    try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = DONE; }
+    catch (e) { b.textContent = FAIL; }
+    setTimeout(() => { b.textContent = COPY; }, 1600);
   });
 }
 }</script>

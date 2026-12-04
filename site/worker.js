@@ -1,6 +1,6 @@
 // Travail lourd hors de la page : identification de la ROM (CRC32) puis application du patch.
 // Économe en mémoire (iPhone) : la ROM anglaise est lue par morceaux depuis le fichier, jamais en entier,
-// et la ROM française est écrite dans le stockage du site (OPFS) au lieu d'être recopiée en mémoire.
+// et la ROM traduite est écrite dans le stockage du site (OPFS) au lieu d'être recopiée en mémoire.
 importScripts('bps.js');
 let rom = null;
 const reader = new FileReaderSync();
@@ -25,7 +25,7 @@ function fileSource(file) {
   };
 }
 
-// Écrit la ROM française sur le disque du site et renvoie un File adossé au disque ; sinon (navigation privée,
+// Écrit la ROM traduite sur le disque du site et renvoie un File adossé au disque ; sinon (navigation privée,
 // navigateur ancien) un File en mémoire.
 async function save(out, name) {
   try {
@@ -59,10 +59,10 @@ onmessage = async (e) => {
       postMessage({ type: 'identified', crc: hex((c ^ 0xFFFFFFFF) >>> 0), size: rom.size });
     } else if (m.type === 'patch') {
       const patch = new Uint8Array(m.patch);
-      if (hex(footer(patch).source) !== m.romCrc) throw new Error("Ce patch ne correspond pas à ta ROM.");
+      if (hex(footer(patch).source) !== m.romCrc) throw new Error('E_WRONG_ROM');
       let { out, expected } = applyBPS(fileSource(rom), patch, (f) => postMessage({ type: 'progress', step: 'apply', f: f * 0.75 }));
       const crc = crc32(out, (f) => postMessage({ type: 'progress', step: 'verify', f: 0.75 + f * 0.15 }));
-      if (crc !== expected) throw new Error('La ROM française obtenue est incorrecte (' + hex(crc) + ' au lieu de ' + hex(expected) + ').');
+      if (crc !== expected) throw Object.assign(new Error('E_BAD_RESULT'), { detail: hex(crc) + ' ≠ ' + hex(expected) });
       postMessage({ type: 'progress', step: 'save', f: 0.95 });
       const file = await save(out, m.name);
       out = null;
@@ -70,6 +70,6 @@ onmessage = async (e) => {
     }
   } catch (err) {
     const mem = err instanceof RangeError || /memory|allocation/i.test(String(err && err.message));
-    postMessage({ type: 'error', message: mem ? "Ton appareil n'a pas assez de mémoire pour une ROM de 512 Mo. Essaie sur un ordinateur." : err.message });
+    postMessage({ type: 'error', code: mem ? 'E_MEMORY' : err.message, detail: err.detail || '' });
   }
 };

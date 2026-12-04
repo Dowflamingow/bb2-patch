@@ -30,17 +30,17 @@ function footer(patch) {
 
 function hex(n) { return n.toString(16).toUpperCase().padStart(8, '0'); }
 
-// Applique le patch ; lève une Error en français si quelque chose ne va pas.
+// Applique le patch ; lève une Error dont le message est un code (E_...) traduit par la page.
 // src : Uint8Array, ou tout objet avec length et subarray(a, b) (ex. lecture d'un fichier par morceaux).
 function applyBPS(src, patch, onStep) {
-  if (patch.length < 19 || String.fromCharCode(patch[0], patch[1], patch[2], patch[3]) !== 'BPS1') throw new Error("Ce fichier n'est pas un patch BPS.");
+  if (patch.length < 19 || String.fromCharCode(patch[0], patch[1], patch[2], patch[3]) !== 'BPS1') throw new Error('E_NOT_BPS');
   const f = footer(patch);
-  if (crc32(patch.subarray(0, patch.length - 4)) !== f.patch) throw new Error('Le patch est abîmé (téléchargement incomplet ?). Recharge la page et réessaie.');
+  if (crc32(patch.subarray(0, patch.length - 4)) !== f.patch) throw new Error('E_PATCH_DAMAGED');
   let p = 4;
   const rd = () => { let d = 0, s = 1; for (;;) { const x = patch[p++]; d += (x & 0x7f) * s; if (x & 0x80) return d; s *= 128; d += s; } };
   const srcSize = rd(), tgtSize = rd(), meta = rd();
   p += meta;
-  if (src.length !== srcSize) throw new Error('Cette ROM n\'a pas la taille attendue par ce patch.');
+  if (src.length !== srcSize) throw new Error('E_ROM_SIZE');
   const out = new Uint8Array(tgtSize), end = patch.length - 12;
   let o = 0, so = 0, to = 0, next = 0;
   // copie depuis la source par tranches de 4 Mo max, pour qu'une source lue par morceaux reste légère en mémoire
@@ -53,7 +53,7 @@ function applyBPS(src, patch, onStep) {
     else { const v = rd(); to += (v & 1 ? -1 : 1) * Math.floor(v / 2); for (let i = 0; i < len; i++) out[o++] = out[to++]; }
     if (onStep && o >= next) { onStep(o / tgtSize); next = o + (1 << 23); }
   }
-  if (o !== tgtSize) throw new Error('Le patch est incomplet.');
+  if (o !== tgtSize) throw new Error('E_PATCH_INCOMPLETE');
   return { out, expected: f.target };
 }
 

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Boundless Black 2 translation patches</title>
+<link rel="icon" href="../logo.gif">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Admin for language leads: add or remove their .bps patches. Same look as the public site, plain and functional. */
+:root{color-scheme:light;--bg:#eef5fa;--panel:#fff;--ink:#0d1b2a;--soft:#46586b;--ice:#1677c9;--ice2:#7cc8ff;--line:#cfdde9;--deep:#0d1b2a;--ok:#1a7f4b;--warn:#a05a00;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",system-ui,sans-serif}
+header{background:var(--deep);color:#e9f1f8;padding:24px 0}
+header .wrap{display:flex;align-items:center;gap:16px}header img{width:48px;height:48px;image-rendering:pixelated}
+h1{font-size:26px;font-weight:900;margin:0}h2{font-size:21px;font-weight:800;margin:0 0 12px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0}
+label{display:block;font-weight:800;margin:14px 0 4px}label small{font-weight:400;color:var(--soft)}
+input,select{width:100%;font:16px "Nunito Sans",system-ui,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--ice)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:800 16px "Nunito Sans",system-ui,sans-serif;background:var(--ice);color:#fff;border:0;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer;margin-top:16px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.btn[disabled]{opacity:.5;cursor:default}
+.btn.del{background:transparent;color:var(--err);border:2px solid var(--err);min-height:36px;margin:0;padding:0 12px;font-size:14px}
+.msg{border-radius:10px;padding:12px 14px;border:2px solid;margin:14px 0 0}.msg:empty{display:none}
+.msg.ok{border-color:var(--ok);background:#eaf7ef}.msg.warn{border-color:var(--warn);background:#fff4e0}.msg.err{border-color:var(--err);background:#fdecea}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#eef3f7;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.soft{color:var(--soft)}.hide{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="../logo.gif" alt=""><h1>Translation patches · Admin</h1></div></header>
+<main class="wrap">
+
+<section class="card" id="login">
+  <h2>Sign in</h2>
+  <p class="soft">For the translation leads. Ask Dowflamingow for the password.</p>
+  <form id="loginForm"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Sign in</button></form>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<section class="card hide" id="setup">
+  <h2>Set up the admin (site owner only)</h2>
+  <p class="soft">Paste a GitHub fine-grained token limited to this repository with <b>Contents: Read and write</b>, and choose the shared password (12 characters or more). The token is stored on the site encrypted with that password.</p>
+  <form id="setupForm">
+    <label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" required>
+    <label for="np">New shared password</label><input id="np" type="password" autocomplete="new-password" minlength="12" required>
+    <label for="np2">Repeat the password</label><input id="np2" type="password" autocomplete="new-password" minlength="12" required>
+    <button class="btn" type="submit">Save</button>
+  </form>
+  <div class="msg" id="setupMsg"></div>
+</section>
+
+<div class="hide" id="app">
+<section class="card">
+  <h2>Add a patch</h2>
+  <form id="addForm">
+    <label for="lang">Language</label><select id="lang" required></select>
+    <label for="bps">Patch file <small>(.bps made from the English ROM of the hack)</small></label><input id="bps" type="file" accept=".bps" required>
+    <label for="hack">Hack version <small>(filled in automatically when the English ROM is known, e.g. v1.0.9)</small></label><input id="hack" pattern="v\d+(\.\d+)+" placeholder="v1.0.9" required>
+    <label for="label">Your translation version <small>(e.g. v0.16, beta 2, RC4)</small></label><input id="label" pattern="[^\(\)\/\\]+" title="No brackets or slashes" placeholder="v0.16" required>
+    <label for="who">Your name <small>(written in the site history)</small></label><input id="who" required>
+    <p class="soft" id="preview"></p>
+    <button class="btn" type="submit" id="addBtn">Publish</button>
+  </form>
+  <div class="msg" id="addMsg"></div>
+</section>
+
+<section class="card">
+  <h2>Published patches</h2>
+  <p class="soft">The newest version of each hack version is recommended to players automatically. The site updates about two minutes after a change.</p>
+  <div id="list">Loading…</div>
+  <div class="msg" id="listMsg"></div>
+</section>
+</div>
+</main>
+
+<script>{
+const REPO = 'Dowflamingow/bb2-patch', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const say = (el, kind, html) => { el.className = 'msg ' + kind; el.innerHTML = html; };
+let token = null, langs = [], knownHacks = {};
+
+// --- chiffrement du jeton avec le mot de passe commun (PBKDF2 + AES-GCM) ---
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function keyFrom(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(tok, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFrom(pw, salt), enc.encode(tok)));
+  return { v: 1, salt: b64(salt), iv: b64(iv), data: b64(data) };
+}
+async function unseal(box, pw) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await keyFrom(pw, unb64(box.salt)), unb64(box.data));
+  return dec.decode(plain);
+}
+
+// --- GitHub ---
+async function gh(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, cache: 'no-store' });
+  if (!r.ok) throw new Error('GitHub ' + r.status + ': ' + ((await r.json().catch(() => ({}))).message || r.statusText));
+  return r.status === 204 ? null : r.json();
+}
+// Un seul commit sur main : changes = [{ path, content (Uint8Array) }] ou [{ path, delete: true }]
+async function commit(message, changes) {
+  const ref = await gh('/git/ref/heads/' + BRANCH), parent = ref.object.sha;
+  const base = (await gh('/git/commits/' + parent)).tree.sha;
+  const tree = [];
+  for (const c of changes) {
+    if (c.delete) { tree.push({ path: c.path, mode: '100644', type: 'blob', sha: null }); continue; }
+    const blob = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64(c.content), encoding: 'base64' }) });
+    tree.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base, tree }) });
+  const cm = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [parent] }) });
+  await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) });
+}
+
+// --- BPS : vérifie le fichier et lit l'empreinte de la ROM anglaise attendue ---
+const TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const hex = (n) => n.toString(16).toUpperCase().padStart(8, '0');
+function inspect(u8) {
+  if (u8.length < 19 || String.fromCharCode(...u8.subarray(0, 4)) !== 'BPS1') throw new Error('This is not a BPS patch.');
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = u8.length;
+  if (crc32(u8.subarray(0, n - 4)) !== v.getUint32(n - 4, true)) throw new Error('This patch file is damaged (its checksum is wrong).');
+  return { source: hex(v.getUint32(n - 12, true)), target: hex(v.getUint32(n - 8, true)) };
+}
+
+// --- écrans ---
+async function start() {
+  langs = await fetch('../langues.json', { cache: 'no-store' }).then((r) => r.json());
+  const pub = await fetch('../patchs/patchs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
+  for (const p of pub) knownHacks[p.crc_rom_anglaise] = p.hack;
+  $('#lang').innerHTML = langs.map((l) => '<option value="' + esc(l.code) + '">' + esc(l.nom) + '</option>').join('');
+  try { $('#who').value = localStorage.getItem('adminName') || ''; } catch (e) {}
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  refresh();
+}
+
+async function refresh() {
+  const rows = [];
+  for (const l of langs) {
+    const files = await gh('/contents/patchs/' + l.code + '?ref=' + BRANCH).catch(() => []);
+    for (const f of files.filter((x) => x.name.endsWith('.bps'))) rows.push({ l, f });
+  }
+  $('#list').innerHTML = rows.length ? '<table><tbody>' + rows.map((r, i) => '<tr><td><b>' + esc(r.l.nom) + '</b></td><td>' + esc(r.f.name) + '</td><td><button class="btn del" type="button" data-i="' + i + '">Delete</button></td></tr>').join('') + '</tbody></table>' : '<p class="soft">No patch yet.</p>';
+  for (const b of document.querySelectorAll('#list .del')) b.addEventListener('click', async () => {
+    const r = rows[+b.dataset.i];
+    if (!confirm('Delete ' + r.f.name + ' from the site? Players will no longer be able to choose it.')) return;
+    b.disabled = true;
+    try {
+      await commit('Delete ' + r.f.name + ' (admin, ' + ($('#who').value || 'unknown') + ')', [{ path: r.f.path, delete: true }]);
+      say($('#listMsg'), 'ok', 'Deleted. The site updates in about two minutes.');
+      refresh();
+    } catch (e) { b.disabled = false; say($('#listMsg'), 'err', esc(e.message)); }
+  });
+}
+
+let patchBytes = null, patchInfo = null;
+const fileName = () => { const l = langs.find((x) => x.code === $('#lang').value); return 'Boundless Black 2 ' + $('#hack').value.trim() + ' - ' + (l ? l.nom : '') + ' (' + $('#label').value.trim() + ').bps'; };
+const showPreview = () => { $('#preview').innerHTML = 'File name on the site: <code>' + esc(fileName()) + '</code>' + (patchInfo ? '<br>English ROM expected: <code>' + patchInfo.source + '</code> · translated ROM: <code>' + patchInfo.target + '</code>' : ''); };
+['#lang', '#hack', '#label'].forEach((s) => $(s).addEventListener('input', showPreview));
+$('#bps').addEventListener('change', async () => {
+  patchBytes = patchInfo = null; $('#addMsg').className = 'msg'; $('#addMsg').innerHTML = '';
+  const f = $('#bps').files[0]; if (!f) return;
+  try {
+    patchBytes = new Uint8Array(await f.arrayBuffer()); patchInfo = inspect(patchBytes);
+    if (knownHacks[patchInfo.source]) $('#hack').value = knownHacks[patchInfo.source];
+    else say($('#addMsg'), 'warn', 'This patch is for an English ROM the site does not know yet (<code>' + patchInfo.source + '</code>): check that the hack version below is right.');
+  } catch (e) { patchBytes = null; say($('#addMsg'), 'err', esc(e.message)); }
+  showPreview();
+});
+$('#addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!patchBytes) { say($('#addMsg'), 'err', 'Choose a valid .bps file first.'); return; }
+  const lang = $('#lang').value, name = fileName(), who = $('#who').value.trim();
+  try { localStorage.setItem('adminName', who); } catch (e) {}
+  $('#addBtn').disabled = true; say($('#addMsg'), 'warn', 'Publishing…');
+  try {
+    await commit('Add ' + name + ' (admin, ' + who + ')', [{ path: 'patchs/' + lang + '/' + name, content: patchBytes }]);
+    say($('#addMsg'), 'ok', '<b>Published.</b> The site updates in about two minutes; it will be the recommended version if it is the newest for this hack version.');
+    $('#addForm').reset(); patchBytes = patchInfo = null; $('#who').value = who; showPreview(); refresh();
+  } catch (e) { say($('#addMsg'), 'err', esc(e.message)); }
+  $('#addBtn').disabled = false;
+});
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const box = await fetch('cle.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('setup'); return r.json(); });
+    try { token = await unseal(box, $('#pw').value); } catch (x) { throw new Error('Wrong password.'); }
+    await gh('');
+    start();
+  } catch (x) { say($('#loginMsg'), 'err', x.message === 'setup' ? 'The admin is not set up yet.' : esc(x.message)); }
+});
+
+if (/[?&]setup/.test(location.search)) { $('#setup').classList.remove('hide'); $('#login').classList.add('hide'); }
+$('#setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('#np').value !== $('#np2').value) { say($('#setupMsg'), 'err', 'The two passwords are different.'); return; }
+  token = $('#tok').value.trim();
+  try {
+    await gh('');
+    const box = await seal(token, $('#np').value);
+    await commit('Admin: new shared password', [{ path: 'admin/cle.json', content: enc.encode(JSON.stringify(box)) }]);
+    $('#setupForm').reset();
+    say($('#setupMsg'), 'ok', '<b>Done.</b> In about two minutes, sign in at <a href="./">the admin page</a> with the new password.');
+  } catch (x) { say($('#setupMsg'), 'err', esc(x.message)); }
+});
+}</script>
+</body>
+</html>
