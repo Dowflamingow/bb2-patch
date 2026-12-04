@@ -5,13 +5,19 @@ const TABLE = (() => {
   return t;
 })();
 
-// crc32 par morceaux : renvoie l'état, à finir avec crcEnd ; onStep(fraction) toutes les 16 Mo
+// État CRC brut (départ 0xFFFFFFFF, finir par (c ^ 0xFFFFFFFF) >>> 0) : sert à calculer un CRC morceau par morceau
+function crcUpdate(c, u8) {
+  for (let i = 0; i < u8.length; i++) c = TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+  return c;
+}
+
+// crc32 complet ; onStep(fraction) toutes les 16 Mo
 function crc32(u8, onStep) {
   let c = 0xFFFFFFFF;
   const STEP = 1 << 24;
   for (let s = 0; s < u8.length; s += STEP) {
     const e = Math.min(u8.length, s + STEP);
-    for (let i = s; i < e; i++) c = TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    c = crcUpdate(c, u8.subarray(s, e));
     if (onStep) onStep(e / u8.length);
   }
   return (c ^ 0xFFFFFFFF) >>> 0;
@@ -24,7 +30,8 @@ function footer(patch) {
 
 function hex(n) { return n.toString(16).toUpperCase().padStart(8, '0'); }
 
-// Applique le patch ; lève une Error en français si quelque chose ne va pas
+// Applique le patch ; lève une Error en français si quelque chose ne va pas.
+// src : Uint8Array, ou tout objet avec length et subarray(a, b) (ex. lecture d'un fichier par morceaux).
 function applyBPS(src, patch, onStep) {
   if (patch.length < 19 || String.fromCharCode(patch[0], patch[1], patch[2], patch[3]) !== 'BPS1') throw new Error("Ce fichier n'est pas un patch BPS.");
   const f = footer(patch);
@@ -36,11 +43,13 @@ function applyBPS(src, patch, onStep) {
   if (src.length !== srcSize) throw new Error('Cette ROM n\'a pas la taille attendue par ce patch.');
   const out = new Uint8Array(tgtSize), end = patch.length - 12;
   let o = 0, so = 0, to = 0, next = 0;
+  // copie depuis la source par tranches de 4 Mo max, pour qu'une source lue par morceaux reste légère en mémoire
+  const copySrc = (from, len) => { for (let k = 0; k < len; k += 1 << 22) { const n = Math.min(1 << 22, len - k); out.set(src.subarray(from + k, from + k + n), o); o += n; } };
   while (p < end) {
     const d = rd(), cmd = d % 4, len = Math.floor(d / 4) + 1;
-    if (cmd === 0) { out.set(src.subarray(o, o + len), o); o += len; }
+    if (cmd === 0) copySrc(o, len);
     else if (cmd === 1) { out.set(patch.subarray(p, p + len), o); p += len; o += len; }
-    else if (cmd === 2) { const v = rd(); so += (v & 1 ? -1 : 1) * Math.floor(v / 2); out.set(src.subarray(so, so + len), o); so += len; o += len; }
+    else if (cmd === 2) { const v = rd(); so += (v & 1 ? -1 : 1) * Math.floor(v / 2); copySrc(so, len); so += len; }
     else { const v = rd(); to += (v & 1 ? -1 : 1) * Math.floor(v / 2); for (let i = 0; i < len; i++) out[o++] = out[to++]; }
     if (onStep && o >= next) { onStep(o / tgtSize); next = o + (1 << 23); }
   }
@@ -48,4 +57,4 @@ function applyBPS(src, patch, onStep) {
   return { out, expected: f.target };
 }
 
-if (typeof module !== 'undefined') module.exports = { crc32, footer, hex, applyBPS };
+if (typeof module !== 'undefined') module.exports = { crc32, crcUpdate, footer, hex, applyBPS };

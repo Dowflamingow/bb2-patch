@@ -127,15 +127,12 @@ async function load(file) {
   if (!/\.nds$/i.test(file.name)) { state.innerHTML = msg('warn', 'Ce n\'est pas une ROM DS.', 'Choisis le fichier <code>.nds</code> de Boundless Black 2.'); return; }
   busy = true;
   progress('Lecture de ' + file.name + '…');
-  let buf;
-  try { buf = await file.arrayBuffer(); }
-  catch (e) { busy = false; state.innerHTML = msg('err', 'Impossible de lire ce fichier.', 'Ton appareil manque peut-être de mémoire : essaie sur un ordinateur.'); return; }
   onWorker = (m) => {
     if (m.type === 'progress') setP(m.f, 'Identification de ta ROM…');
     else if (m.type === 'identified') { busy = false; romCrc = m.crc; identified(file.name, m.crc); }
     else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Erreur', esc(m.message)); }
   };
-  worker.postMessage({ type: 'identify', buffer: buf }, [buf]);
+  worker.postMessage({ type: 'identify', file });
 }
 
 function identified(name, crc) {
@@ -170,17 +167,16 @@ async function run(p) {
     patch = new Uint8Array(got); let o = 0; for (const x of parts) { patch.set(x, o); o += x.length; }
   } catch (e) { busy = false; state.innerHTML = msg('err', 'Le patch ne se télécharge pas.', 'Vérifie ta connexion et réessaie.'); return; }
   onWorker = (m) => {
-    if (m.type === 'progress') setP(0.25 + 0.75 * m.f, m.step === 'verify' ? 'Vérification de la ROM française…' : 'Traduction de ta ROM…');
+    if (m.type === 'progress') setP(0.25 + 0.75 * m.f, { verify: 'Vérification de la ROM française…', save: 'Enregistrement…' }[m.step] || 'Traduction de ta ROM…');
     else if (m.type === 'done') { busy = false; done(p, m); }
     else if (m.type === 'error') { busy = false; state.innerHTML = msg('err', 'Le patch n\'a pas pu être appliqué.', esc(m.message)); }
   };
-  worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc }, [patch.buffer]);
+  worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc, name: 'Boundless Black 2 ' + p.hack + ' FR (' + p.version + ').nds' }, [patch.buffer]);
 }
 
 function done(p, m) {
   if (url) URL.revokeObjectURL(url);
-  const name = 'Boundless Black 2 ' + p.hack + ' FR (' + p.version + ').nds';
-  const file = new File([m.buffer], name, { type: 'application/octet-stream' });
+  const file = m.file, name = file.name;
   url = URL.createObjectURL(file);
   // iPhone/iPad (Chrome surtout) ignorent le lien de téléchargement d'un blob : on passe par le menu Partager → Enregistrer dans Fichiers.
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
