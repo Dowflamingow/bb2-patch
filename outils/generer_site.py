@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r'v(\d+(?:\.\d+)+).*\((.+)\)\.bps$', re.I)
 ASSETS = ['bps.js', 'worker.js', 'save.js', 'logo.gif']
+CONVERTISSEUR_ACTIF = False  # True pour réafficher « Convertir ma sauvegarde » sur les pages de langue
 
 
 def rank(label):
@@ -81,7 +82,8 @@ def main():
         if not patches:
             print('[%s] aucun patch : page non publiée' % code); continue
         last = patches[0]
-        t['conv'] = 'oui' if (ROOT / 'noms' / (code + '.json')).exists() else ''  # convertisseur si la liste de noms existe
+        # convertisseur si la liste de noms existe ; coupé tant que Kyookey signale des sauvegardes abîmées (2026-12-04)
+        t['conv'] = 'oui' if CONVERTISSEUR_ACTIF and (ROOT / 'noms' / (code + '.json')).exists() else ''
         # onglet Versions et onglet Vérifier : générés depuis la liste des patchs
         t['versions_liste'] = ''.join('<div><b>%s</b><span>%s</span></div>' % (
             html.escape(p['version']), t['journal'].get(p['version']) or t['version_defaut'].replace('{hack}', p['hack']))
