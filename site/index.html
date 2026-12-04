@@ -179,12 +179,20 @@ async function run(p) {
 
 function done(p, m) {
   if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(new Blob([m.buffer], { type: 'application/octet-stream' }));
   const name = 'Boundless Black 2 ' + p.hack + ' FR (' + p.version + ').nds';
+  const file = new File([m.buffer], name, { type: 'application/octet-stream' });
+  url = URL.createObjectURL(file);
+  // iPhone/iPad (Chrome surtout) ignorent le lien de téléchargement d'un blob : on passe par le menu Partager → Enregistrer dans Fichiers.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const share = ios && navigator.canShare && navigator.canShare({ files: [file] });
   state.innerHTML = msg('ok', 'Ta ROM française est prête !', 'Traduction ' + esc(p.version) + ', vérifiée (empreinte <code>' + esc(m.crc) + '</code>).')
-    + '<div class="row"><a class="btn" id="dl" download="' + esc(name) + '" href="' + url + '">Télécharger ' + esc(name) + '</a></div>'
+    + '<div class="row">' + (share ? '<button class="btn" id="sh" type="button">Enregistrer dans Fichiers</button>' : '')
+    + '<a class="btn' + (share ? ' ghost' : '') + '" id="dl" download="' + esc(name) + '" href="' + url + '">Télécharger ' + esc(name) + '</a></div>'
+    + (share ? '<p>Sur iPhone/iPad : touche <b>Enregistrer dans Fichiers</b>, puis choisis <b>Enregistrer dans Fichiers</b> dans le menu qui s\'ouvre.</p>'
+      : ios ? '<p>Sur iPhone/iPad, si rien ne se télécharge, ouvre ce site dans <b>Safari</b>.</p>' : '')
     + '<p>Tu as déjà une partie ? Ferme le jeu, puis donne à ta sauvegarde le même nom que la nouvelle ROM, en gardant son extension. <a href="guide.html#sauvegarde">Où trouver ma sauvegarde</a></p>';
-  $('#dl').click();
+  if (share) $('#sh').addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));
+  else $('#dl').click();
 }
 }</script>
 </body>
