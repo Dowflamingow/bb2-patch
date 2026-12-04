@@ -2,7 +2,6 @@
  "nom": "Deutsch",
  "discord": "https://discord.gg/BYGaanxGUK",
  "salon": "#de",
-
  "titre": "Boundless Black 2 auf Deutsch · Patcher",
  "description": "Patche deine englische ROM von Boundless Black 2 auf Deutsch, direkt in deinem Browser.",
  "tag": "Deutsche Übersetzung von Boundless Black 2",
@@ -21,7 +20,16 @@
  "note3_p": "Melde es im Kanal <b>{salon}</b> auf dem <a href=\"{discord}\">Discord</a>, mit der Version und einem Screenshot.",
  "credits": "Boundless Black 2 ist ein Hack von <b>Magickappy</b>. Deutsche Übersetzung: <b>Kyookey</b>.",
  "pied": "Pokémon gehört Nintendo, Game Freak und The Pokémon Company. Diese Seite ist kostenlos und enthält keine ROM.",
-
+ "lien_convertir": "Spielstand umwandeln",
+ "cv_h": "Spielstand umwandeln",
+ "cv_intro": "Du hast auf Englisch angefangen? Deine Pokémon behalten ihren englischen Namen, weil das Spiel ihn beim Fangen speichert. Zieh deinen Spielstand hierher: Jedes Pokémon <b>ohne Spitznamen</b> (Team und Boxen) bekommt seinen deutschen Namen. Spitznamen und Eier bleiben unverändert.",
+ "cv_cible": "Namen für deine Pokémon",
+ "cv_cible_ex": "z. B. Snivy → Serpifeu",
+ "cv_anglais_ex": "zurück zu den englischen Namen, z. B. Serpifeu → Snivy",
+ "cv_depose_t": "Zieh deinen Spielstand hierher",
+ "cv_depose_p": "oder klicke, um ihn auszuwählen · <code>.sav</code>- oder <code>.dsv</code>-Datei deines Spiels",
+ "cv_note": "Mach zuerst eine Kopie deines Spielstands. Alles passiert in deinem Browser: Dein Spielstand wird nirgendwohin hochgeladen. Tool von <b>Kyookey</b>.",
+ "s_conv": "<b>Um deinen bereits gefangenen Pokémon auf einmal ihren deutschen Namen zu geben</b>, nutze den <a href=\"./#convertir\">Spielstand-Umwandler</a>.",
  "g_titre": "Anleitung · Boundless Black 2 auf Deutsch",
  "g_tag": "Version {latest} · für Boundless Black 2 {hack}",
  "g_h1": "Boundless Black 2 auf Deutsch",
@@ -36,7 +44,6 @@
  "nav_limites": "Bekannte Einschränkungen",
  "nav_verifier": "Datei überprüfen",
  "nav_signaler": "Problem melden",
-
  "i_h": "Patch installieren",
  "i_simple": "<b>Am einfachsten:</b> der <a href=\"./\">Online-Patcher</a>. Zieh deine englische ROM hinein, er wählt den richtigen Patch und gibt dir die deutsche ROM zurück. Ansonsten geht es so mit Rom Patcher JS:",
  "i_besoin": "<b>Du brauchst:</b> die englische ROM von Boundless Black 2 <b>{hack}</b> und den Übersetzungspatch (<code style=\"flex:none\">.bps</code>-Datei), herunterzuladen auf dieser Seite oder auf dem <a href=\"{discord}\">Discord des Hacks</a>.",
@@ -47,7 +54,6 @@
  "i_etape4": "<b>Klicke auf „Apply patch“</b> und speichere die deutsche ROM. Deine englische ROM wird nie verändert.",
  "video_url": "",
  "i_note": "Die .bps-Datei ist kein Programm: Sie ist eine Liste von Unterschieden zwischen zwei ROMs. Sie wird nie ausgeführt und kann keinen Virus enthalten.",
-
  "s_h": "Meinen Spielstand behalten",
  "s_p": "Dein Spielstand der englischen Version ({hack}) funktioniert mit der deutschen Version. Schließe zuerst das Spiel in deinem Emulator (sonst kann er den Spielstand überschreiben), mach eine Kopie und gib dem Spielstand dann <b>denselben Namen wie die deutsche ROM</b>, mit seiner Dateiendung.",
  "s_col1": "Emulator oder Konsole",
@@ -57,13 +63,11 @@
  "s_drastic": ".dsv-Datei im Ordner „backup“ von DraStic",
  "s_twilight": ".sav-Datei im Ordner „saves“",
  "s_note": "Bereits gefangene Pokémon ohne Spitznamen behalten ihren englischen Namen bis zu ihrer Entwicklung (das Spiel hat ihren Namen beim Fangen gespeichert). Danach gefangene Pokémon haben ihren deutschen Namen. Dein Name und deine Spitznamen ändern sich nicht.",
-
  "traduit_html": "",
  "v_h": "Die Versionen",
  "version_defaut": "Für Boundless Black 2 {hack}.",
  "journal": {},
  "limites_html": "",
-
  "c_p": "Das sind die Prüfsummen des neuesten offiziellen Patches ({latest}), veröffentlicht auf dieser Seite und auf dem Discord: Wenn deine anders sind, ist deine Datei nicht das Original. Rom Patcher JS zeigt die CRC32 einer ROM an; 7-Zip (Rechtsklick, „CRC SHA“) auch.",
  "c_en": "Englische ROM (CRC32)",
  "c_tr": "Erhaltene deutsche ROM (CRC32)",
@@ -71,9 +75,7 @@
  "c_copier": "Kopieren",
  "c_copie": "Kopiert",
  "c_echec": "Text markieren",
-
  "r_p": "Poste dein Feedback im Kanal <b>{salon}</b> auf dem <a href=\"{discord}\">Discord des Hacks</a>. Gib an: die Version ({latest}), deinen Emulator oder deine Konsole, den Ort und die Figur, die Art des Problems (Absturz, Text läuft über, Übersetzungsfehler, Text noch auf Englisch) und einen Screenshot.",
-
  "js": {
   "decimal": ",",
   "mo": "MB",
@@ -110,7 +112,16 @@
   "telecharger": "{name} herunterladen",
   "partager_aide": "Auf iPhone/iPad: Tippe auf <b>In Dateien sichern</b> und wähle dann <b>In Dateien sichern</b> im Menü, das sich öffnet.",
   "ios_safari": "Wenn auf iPhone/iPad nichts heruntergeladen wird, öffne diese Seite in <b>Safari</b>.",
-  "sauvegarde": "Du hast schon einen Spielstand? Schließe das Spiel und gib deinem Spielstand denselben Namen wie die neue ROM, mit seiner Dateiendung. <a href=\"guide.html#sauvegarde\">Wo finde ich meinen Spielstand?</a>"
+  "sauvegarde": "Du hast schon einen Spielstand? Schließe das Spiel und gib deinem Spielstand denselben Namen wie die neue ROM, mit seiner Dateiendung. <a href=\"guide.html#sauvegarde\">Wo finde ich meinen Spielstand?</a>",
+  "sauvegarde_conv": " Damit deine bereits gefangenen Pokémon ihren deutschen Namen bekommen, <a href=\"#convertir\">wandle deinen Spielstand um</a>.",
+  "cv_pas_sav_t": "Das ist kein Spielstand.",
+  "cv_pas_sav_p": "Wähle die <code>.sav</code>- oder <code>.dsv</code>-Datei deines Spiels.",
+  "cv_rien_t": "Nichts zu ändern.",
+  "cv_rien_p": "Alle deine Pokémon ohne Spitznamen haben schon diese Namen.",
+  "cv_ok_t": "{n} Pokémon umbenannt!",
+  "cv_liste": "Liste anzeigen",
+  "cv_apres": "Schließe das Spiel und ersetze deinen alten Spielstand durch diese Datei (er muss denselben Namen wie deine ROM behalten). Bewahre deine Kopie für alle Fälle auf.",
+  "cv_echec": "Die Umwandlung ist fehlgeschlagen."
  },
  "err": {
   "E_NOT_BPS": "Diese Datei ist kein BPS-Patch.",
@@ -119,6 +130,7 @@
   "E_PATCH_INCOMPLETE": "Der Patch ist unvollständig.",
   "E_WRONG_ROM": "Dieser Patch passt nicht zu deiner ROM.",
   "E_BAD_RESULT": "Die erhaltene ROM ist fehlerhaft.",
-  "E_MEMORY": "Dein Gerät hat nicht genug Speicher für eine 512-MB-ROM. Versuche es an einem Computer."
+  "E_MEMORY": "Dein Gerät hat nicht genug Speicher für eine 512-MB-ROM. Versuche es an einem Computer.",
+  "E_SAVE_FORMAT": "Dieser Spielstand wird nicht erkannt: Er ist nicht von Boundless Black 2 oder sein Format wird nicht unterstützt."
  }
 }

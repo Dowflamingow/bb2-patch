@@ -2,7 +2,6 @@
  "nom": "Français",
  "discord": "https://discord.gg/BYGaanxGUK",
  "salon": "#fr",
-
  "titre": "Boundless Black 2 en français · Patcheur",
  "description": "Patche ta ROM anglaise de Boundless Black 2 en français, directement dans ton navigateur.",
  "tag": "Traduction française de Boundless Black 2",
@@ -21,7 +20,16 @@
  "note3_p": "Signale-le dans le salon <b>{salon}</b> du <a href=\"{discord}\">Discord</a>, avec la version et une capture d'écran.",
  "credits": "Boundless Black 2 est un hack de <b>Magickappy</b>. Traduction française : <b>Dowflamingow</b>, avec l'aide des joueurs pour leurs retours.",
  "pied": "Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Ce site est gratuit et ne contient aucune ROM.",
-
+ "lien_convertir": "Convertir ma sauvegarde",
+ "cv_h": "Convertir ma sauvegarde",
+ "cv_intro": "Tu as commencé ta partie en anglais ? Tes Pokémon gardent leur nom anglais, car le jeu l'enregistre au moment de la capture. Dépose ta sauvegarde : chaque Pokémon <b>sans surnom</b> (équipe et boîtes) prend son nom français. Les surnoms et les œufs ne changent pas.",
+ "cv_cible": "Noms à donner à tes Pokémon",
+ "cv_cible_ex": "ex. Vulpix → Goupix",
+ "cv_anglais_ex": "pour revenir aux noms anglais, ex. Goupix → Vulpix",
+ "cv_depose_t": "Dépose ta sauvegarde ici",
+ "cv_depose_p": "ou clique pour la choisir · fichier <code>.sav</code> ou <code>.dsv</code> de ta partie",
+ "cv_note": "Fais d'abord une copie de ta sauvegarde. Tout se passe dans ton navigateur : ta sauvegarde n'est envoyée nulle part. Outil créé par <b>Kyookey</b> (traduction allemande).",
+ "s_conv": "<b>Pour donner d'un coup leur nom français à tes Pokémon déjà capturés</b>, utilise le <a href=\"./#convertir\">convertisseur de sauvegarde</a>.",
  "g_titre": "Guide · Boundless Black 2 en français",
  "g_tag": "Version {latest} · pour Boundless Black 2 {hack}",
  "g_h1": "Boundless Black 2, entièrement en français",
@@ -36,7 +44,6 @@
  "nav_limites": "Limites connues",
  "nav_verifier": "Vérifier le fichier",
  "nav_signaler": "Signaler un problème",
-
  "i_h": "Installer le patch",
  "i_simple": "<b>Le plus simple :</b> le <a href=\"./\">patcheur en ligne</a>. Dépose ta ROM anglaise, il choisit le bon patch et te rend la ROM française. Sinon, voici comment faire avec Rom Patcher JS :",
  "i_besoin": "<b>Il te faut :</b> la ROM anglaise de Boundless Black 2 <b>{hack}</b> et le patch de la traduction (fichier <code style=\"flex:none\">.bps</code>), à télécharger dans le fil de la traduction française sur le <a href=\"{discord}\">Discord du hack</a>.",
@@ -49,7 +56,6 @@
  "video_t": "Tu bloques ? Regarde le tuto vidéo",
  "video_p": "Toute l'installation pas à pas, sur YouTube.",
  "i_note": "Le fichier .bps n'est pas un programme : c'est une liste de différences entre deux ROM. Il ne s'exécute jamais et ne peut pas contenir de virus.",
-
  "s_h": "Garder ma partie en cours",
  "s_p": "Ta sauvegarde de la version anglaise ({hack}) fonctionne avec la version française. Ferme d'abord le jeu dans ton émulateur (sinon il peut réécrire la sauvegarde), fais une copie, puis donne à la sauvegarde <b>le même nom que la ROM française</b>, en gardant son extension.",
  "s_col1": "Émulateur ou console",
@@ -59,9 +65,7 @@
  "s_drastic": "Fichier .dsv dans le dossier « backup » de DraStic",
  "s_twilight": "Fichier .sav dans le dossier « saves »",
  "s_note": "Les Pokémon déjà capturés sans surnom gardent leur nom anglais jusqu'à leur évolution (le jeu a enregistré leur nom à la capture). Ceux capturés ensuite ont leur nom français. Ton nom et tes surnoms ne changent pas.",
-
  "traduit_html": "<h2>Ce qui est traduit, et d'où vient le texte</h2><p style=\"max-width:70ch\">Tout le jeu est en français. Le texte vient de trois sources, toujours en privilégiant l'officiel :</p><div class=\"grid3\"><div class=\"card\"><div class=\"k\">Le jeu de base</div><p>La traduction officielle française de Pokémon Noire 2, reprise telle quelle : histoire, menus, combats, images de l'écran de combat et de l'écran titre.</p></div><div class=\"card\"><div class=\"k\">Pokémon, capacités, objets</div><p>Les noms et descriptions officiels français des jeux récents (via PokeAPI et Poképédia), y compris pour les Pokémon, talents et formes ajoutés par le hack.</p></div><div class=\"card\"><div class=\"k\">Le contenu propre au hack</div><p>Les dialogues, personnages et lieux ajoutés par le hack ont été traduits avec l'aide d'une IA, puis vérifiés : codes du jeu, longueur des textes, noms officiels, essais en jeu.</p></div></div><p class=\"note\">Aussi traduits : le Navi-Dex (l'ancien DexNav), les étiquettes de type avec le nouveau type Fée, le bandeau météo en combat et « APPUYEZ SUR START ».</p>",
-
  "v_h": "Les versions",
  "version_defaut": "Pour Boundless Black 2 {hack}.",
  "journal": {
@@ -72,9 +76,7 @@
   "beta 3": "Navi-Dex traduit, étiquettes de type en français avec FÉE, entrées du Pokédex officielles, capacités au nom trop long de nouveau visibles en combat.",
   "beta 2": "Niveaux et PV de nouveau lisibles, noms des objets reçus affichés."
  },
-
  "limites_html": "<ul style=\"max-width:75ch\"><li>Les listes de mots du système de messages (PWT, profil) restent en anglais.</li><li>Dans le Navi-Dex, seul l'accent é s'affiche (les autres lettres accentuées apparaissent sans accent) ; quelques libellés sont abrégés pour tenir à l'écran.</li><li>Quelques noms trop longs sont abrégés, comme dans le jeu d'origine (noms de Pokémon limités à 10 lettres, capacités à 15).</li><li>Le texte ajouté par le hack n'a pas encore été relu en entier par un humain : les corrections sont les bienvenues.</li></ul>",
-
  "c_p": "Ces empreintes sont celles du dernier patch officiel ({latest}), publié sur ce site et sur le Discord : si les tiennes sont différentes, ton fichier n'est pas l'original. Rom Patcher JS affiche le CRC32 d'une ROM ; 7-Zip (clic droit, « CRC SHA ») aussi.",
  "c_en": "ROM anglaise (CRC32)",
  "c_tr": "ROM française obtenue (CRC32)",
@@ -82,9 +84,7 @@
  "c_copier": "Copier",
  "c_copie": "Copié",
  "c_echec": "Sélectionne le texte",
-
  "r_p": "Poste ton retour dans le salon <b>{salon}</b> du <a href=\"{discord}\">Discord du hack</a>, pas dans le fil de la traduction : il reste réservé aux annonces et aux téléchargements. Indique : la version ({latest}), ton émulateur ou ta console, l'endroit et le personnage, le type de problème (blocage, texte qui déborde, erreur de traduction, texte encore en anglais) et une capture d'écran.",
-
  "js": {
   "decimal": ",",
   "mo": "Mo",
@@ -121,7 +121,16 @@
   "telecharger": "Télécharger {name}",
   "partager_aide": "Sur iPhone/iPad : touche <b>Enregistrer dans Fichiers</b>, puis choisis <b>Enregistrer dans Fichiers</b> dans le menu qui s'ouvre.",
   "ios_safari": "Sur iPhone/iPad, si rien ne se télécharge, ouvre ce site dans <b>Safari</b>.",
-  "sauvegarde": "Tu as déjà une partie ? Ferme le jeu, puis donne à ta sauvegarde le même nom que la nouvelle ROM, en gardant son extension. <a href=\"guide.html#sauvegarde\">Où trouver ma sauvegarde</a>"
+  "sauvegarde": "Tu as déjà une partie ? Ferme le jeu, puis donne à ta sauvegarde le même nom que la nouvelle ROM, en gardant son extension. <a href=\"guide.html#sauvegarde\">Où trouver ma sauvegarde</a>",
+  "sauvegarde_conv": " Pour que tes Pokémon déjà capturés prennent leur nom français, <a href=\"#convertir\">convertis ta sauvegarde</a>.",
+  "cv_pas_sav_t": "Ce n'est pas une sauvegarde.",
+  "cv_pas_sav_p": "Choisis le fichier <code>.sav</code> ou <code>.dsv</code> de ta partie.",
+  "cv_rien_t": "Rien à changer.",
+  "cv_rien_p": "Tous tes Pokémon sans surnom ont déjà ces noms.",
+  "cv_ok_t": "{n} Pokémon renommés !",
+  "cv_liste": "Voir la liste",
+  "cv_apres": "Ferme le jeu, puis remplace ton ancienne sauvegarde par ce fichier (elle doit garder le même nom que ta ROM). Garde ta copie de côté au cas où.",
+  "cv_echec": "La conversion a échoué."
  },
  "err": {
   "E_NOT_BPS": "Ce fichier n'est pas un patch BPS.",
@@ -130,6 +139,7 @@
   "E_PATCH_INCOMPLETE": "Le patch est incomplet.",
   "E_WRONG_ROM": "Ce patch ne correspond pas à ta ROM.",
   "E_BAD_RESULT": "La ROM obtenue est incorrecte.",
-  "E_MEMORY": "Ton appareil n'a pas assez de mémoire pour une ROM de 512 Mo. Essaie sur un ordinateur."
+  "E_MEMORY": "Ton appareil n'a pas assez de mémoire pour une ROM de 512 Mo. Essaie sur un ordinateur.",
+  "E_SAVE_FORMAT": "Cette sauvegarde n'est pas reconnue : ce n'est pas une sauvegarde de Boundless Black 2, ou son format n'est pas pris en charge."
  }
 }

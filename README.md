@@ -8,6 +8,9 @@ Le joueur choisit sa langue, dépose sa ROM anglaise du hack : le site reconnaî
 propose les patchs de sa langue pour cette version (le plus récent est recommandé), applique le patch dans le navigateur
 et télécharge la ROM traduite vérifiée. La ROM n'est jamais envoyée sur internet. Aucune ROM n'est fournie.
 
+Le site convertit aussi les sauvegardes : les Pokémon sans surnom prennent leur nom dans la langue choisie (outil de
+**Kyookey**, `site/save.js`).
+
 ## Ajouter ou retirer un patch
 
 **Le plus simple : la page admin** https://dowflamingow.github.io/bb2-patch/admin/ (mot de passe commun des chefs de
@@ -21,16 +24,20 @@ Sinon, à la main : mets le `.bps` dans `patchs/<code langue>/`, nommé `Boundle
 1. Copie `langues/fr.json` en `langues/<code>.json` (ex. `es.json`) et traduis les textes. Une clé absente reprend le
    texte français ; un texte vide (`traduit_html`, `limites_html`, `video_url`) cache la rubrique.
 2. Crée le dossier `patchs/<code>/` avec au moins un patch. La langue apparaît alors sur la page d'accueil et dans l'admin.
+3. Pour le convertisseur de sauvegarde : `python outils/noms_depuis_rom.py "<ROM traduite>.nds" <code>` (crée
+   `noms/<code>.json`). Sans ce fichier, la rubrique n'apparaît pas pour cette langue.
 
 ## Contenu
 
 - `site/patcheur.html`, `site/guide.html` : modèles communs à toutes les langues (le français est la base : une
   nouveauté ajoutée au modèle s'applique à toutes les langues). `site/accueil.html` : choix de la langue.
-  `site/admin.html` : page admin. `bps.js` (moteur BPS), `worker.js`.
+  `site/admin.html` : page admin. `bps.js` (moteur BPS), `worker.js`, `save.js` (convertisseur de sauvegarde).
+- `noms/` : noms d'espèces par langue (lus dans les ROM), pour le convertisseur.
 - `langues/` : les textes de chaque langue. `patchs/` : les patchs officiels, un dossier par langue.
 - `admin/cle.json` : la clé GitHub de l'admin, chiffrée avec le mot de passe commun. Pour la créer ou changer le mot
   de passe : https://dowflamingow.github.io/bb2-patch/admin/?setup
 - `outils/generer_site.py` : construit le site, lancé par GitHub à chaque envoi.
 - `outils/test_bps.mjs` : test du moteur sur une vraie ROM (`node outils/test_bps.mjs <ROM> <patch> <CRC attendu>`).
+- `outils/test_save.mjs` : test du convertisseur sur une copie de sauvegarde (`node outils/test_save.mjs <save> <code>`).
 
 Pokémon appartient à Nintendo, Game Freak et The Pokémon Company. Boundless Black 2 appartient à ses auteurs.

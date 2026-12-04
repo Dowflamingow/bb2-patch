@@ -54,6 +54,7 @@ code{font:14px/1.4 ui-monospace,Consolas,monospace;background:#eef3f7;padding:1p
 .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.note p{margin:0;color:var(--soft)}
 .lang{color:var(--ice2);font-weight:700}
+.panel.second{margin-top:28px}.panel p{max-width:70ch}details{margin:0 0 14px}summary{cursor:pointer;font-weight:700}
 .supported{color:var(--soft);font-size:15px;margin:14px 0 0}
 footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin-top:40px}footer a{color:var(--ice2)}
 @media(max-width:700px){.cover .wrap,.notes{grid-template-columns:minmax(0,1fr)}.cover img{display:none}.choice{grid-template-columns:auto minmax(0,1fr)}.choice .badge{grid-column:2;justify-self:start}}
@@ -67,7 +68,7 @@ footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin
     <span class="tag">{{tag}}</span>
     <h1>{{h1}}</h1>
     <p>{{intro}}</p>
-    <div class="top"><a href="guide.html">{{lien_guide}}</a><a href="guide.html#sauvegarde">{{lien_sauvegarde}}</a><a href="{discord}">Discord</a><a href="../" class="lang" lang="en">🌐 {{nom}} · Language</a></div>
+    <div class="top"><a href="guide.html">{{lien_guide}}</a><a href="guide.html#sauvegarde">{{lien_sauvegarde}}</a><!--si:conv--><a href="#convertir">{{lien_convertir}}</a><!--fin:conv--><a href="{discord}">Discord</a><a href="../" class="lang" lang="en">🌐 {{nom}} · Language</a></div>
   </div>
   <img src="../logo.gif" alt="" width="32" height="32">
 </div></header>
@@ -83,7 +84,23 @@ footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin
     <div class="state" id="state" aria-live="polite"></div>
     <p class="supported" id="supported"></p>
   </section>
-
+<!--si:conv-->
+  <section class="panel second" id="convertir" aria-labelledby="t2">
+    <h2 id="t2">{{cv_h}}</h2>
+    <p>{{cv_intro}}</p>
+    <fieldset class="choices"><legend>{{cv_cible}}</legend>
+      <label class="choice"><input type="radio" name="cible" value="{code}" checked><span><span class="v">{{nom}}</span><small>{{cv_cible_ex}}</small></span></label>
+      <label class="choice"><input type="radio" name="cible" value="en"><span><span class="v" lang="en">English</span><small>{{cv_anglais_ex}}</small></span></label>
+    </fieldset>
+    <label class="drop" id="drop2">
+      <input type="file" id="file2" accept=".sav,.dsv">
+      <b>{{cv_depose_t}}</b>
+      <span>{{cv_depose_p}}</span>
+    </label>
+    <div class="state" id="state2" aria-live="polite"></div>
+    <p class="supported">{{cv_note}}</p>
+  </section>
+<!--fin:conv-->
   <div class="notes">
     <div class="note"><h3>{{note1_t}}</h3><p>{{note1_p}}</p></div>
     <div class="note"><h3>{{note2_t}}</h3><p>{{note2_p}}</p></div>
@@ -96,15 +113,16 @@ footer{background:var(--deep);color:#b9c9d8;padding:28px 0;font-size:15px;margin
   {{pied}}
 </div></footer>
 
+<!--si:conv--><script src="../save.js"></script><!--fin:conv-->
 <script>{
-const LANG = '{code}', T = {{js}};
+const LANG = '{code}', T = {{js}}, CONV = {{conv|js}};
 const $ = (s) => document.querySelector(s);
 const state = $('#state'), drop = $('#drop'), input = $('#file');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // T.x avec {nom} remplacés par vars (déjà échappés si besoin)
 const f = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 const mb = (n) => (n / 1048576).toFixed(1).replace('.', T.decimal) + ' ' + T.mo;
-let list = [], all = [], romCrc = null, busy = false, url = null;
+let list = [], all = [], romCrc = null, busy = false;
 const worker = new Worker('../worker.js');
 let onWorker = () => {};
 worker.onmessage = (e) => onWorker(e.data);
@@ -119,10 +137,13 @@ fetch('../patchs/patchs.json').then((r) => r.json()).then((j) => {
   $('#supported').textContent = f(T.supported, { list: [...new Set(list.map((p) => p.hack))].join(', ') });
 }).catch(() => { state.innerHTML = msg('err', T.list_fail_t, T.list_fail_p); });
 
-input.addEventListener('change', () => input.files[0] && load(input.files[0]));
-['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]));
+function dropZone(zone, inp, handle) {
+  inp.addEventListener('change', () => inp.files[0] && handle(inp.files[0]));
+  ['dragenter', 'dragover'].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.remove('over'); }));
+  zone.addEventListener('drop', (e) => e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]));
+}
+dropZone(drop, input, load);
 
 function load(file) {
   if (busy) return;
@@ -177,20 +198,46 @@ async function run(p) {
   worker.postMessage({ type: 'patch', patch: patch.buffer, romCrc, name: 'Boundless Black 2 ' + p.hack + ' ' + LANG.toUpperCase() + ' (' + p.version + ').nds' }, [patch.buffer]);
 }
 
-function done(p, m) {
-  if (url) URL.revokeObjectURL(url);
-  const file = m.file, name = file.name;
-  url = URL.createObjectURL(file);
-  // iPhone/iPad (Chrome surtout) ignorent le lien de téléchargement d'un blob : on passe par le menu Partager → Enregistrer dans Fichiers.
+// Propose un fichier créé dans la page (ROM ou sauvegarde) : téléchargement direct, ou sur iPhone/iPad (Chrome surtout,
+// qui ignore le lien de téléchargement d'un blob) un bouton Partager → Enregistrer dans Fichiers.
+const urls = new Map();
+function offer(box, file, head, after) {
+  if (urls.has(box)) URL.revokeObjectURL(urls.get(box));
+  const href = URL.createObjectURL(file), name = file.name;
+  urls.set(box, href);
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const share = ios && navigator.canShare && navigator.canShare({ files: [file] });
-  state.innerHTML = msg('ok', T.prete_t, f(T.prete_p, { v: esc(p.version), crc: esc(m.crc) }))
-    + '<div class="row">' + (share ? '<button class="btn" id="sh" type="button">' + T.partager + '</button>' : '')
-    + '<a class="btn' + (share ? ' ghost' : '') + '" id="dl" download="' + esc(name) + '" href="' + url + '">' + esc(f(T.telecharger, { name })) + '</a></div>'
+  box.innerHTML = head
+    + '<div class="row">' + (share ? '<button class="btn sh" type="button">' + T.partager + '</button>' : '')
+    + '<a class="btn dl' + (share ? ' ghost' : '') + '" download="' + esc(name) + '" href="' + href + '">' + esc(f(T.telecharger, { name })) + '</a></div>'
     + (share ? '<p>' + T.partager_aide + '</p>' : ios ? '<p>' + T.ios_safari + '</p>' : '')
-    + '<p>' + T.sauvegarde + '</p>';
-  if (share) $('#sh').addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));
-  else $('#dl').click();
+    + after;
+  if (share) box.querySelector('.sh').addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));
+  else box.querySelector('.dl').click();
+}
+
+function done(p, m) {
+  offer(state, m.file, msg('ok', T.prete_t, f(T.prete_p, { v: esc(p.version), crc: esc(m.crc) })),
+    '<p>' + T.sauvegarde + (CONV ? T.sauvegarde_conv : '') + '</p>');
+}
+
+// Convertisseur de sauvegarde (save.js) : noms des Pokémon sans surnom dans la langue choisie
+if (CONV) {
+  const state2 = $('#state2'), input2 = $('#file2'), lists = {};
+  const names = (c) => lists[c] || (lists[c] = fetch('../noms/' + c + '.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }));
+  async function convert(file) {
+    input2.value = '';
+    if (!/\.(sav|dsv)$/i.test(file.name)) { state2.innerHTML = msg('warn', T.cv_pas_sav_t, T.cv_pas_sav_p); return; }
+    try {
+      const [buf, list] = await Promise.all([file.arrayBuffer(), names(document.querySelector('input[name=cible]:checked').value)]);
+      const r = SAVE.convert(new Uint8Array(buf), list);
+      if (!r.changed) { state2.innerHTML = msg('ok', T.cv_rien_t, T.cv_rien_p); return; }
+      offer(state2, new File([r.data], file.name, { type: 'application/octet-stream' }),
+        msg('ok', f(T.cv_ok_t, { n: r.changed }), '<details><summary>' + T.cv_liste + '</summary>' + r.log.map(esc).join('<br>') + '</details>'),
+        '<p>' + T.cv_apres + '</p>');
+    } catch (e) { state2.innerHTML = msg('err', T.erreur, esc(T.err[e && e.message] || T.cv_echec)); }
+  }
+  dropZone($('#drop2'), input2, convert);
 }
 }</script>
 </body>

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r'v(\d+(?:\.\d+)+).*\((.+)\)\.bps$', re.I)
-ASSETS = ['bps.js', 'worker.js', 'logo.gif']
+ASSETS = ['bps.js', 'worker.js', 'save.js', 'logo.gif']
 
 
 def rank(label):
@@ -63,6 +63,7 @@ def main():
     out.mkdir()
     for a in ASSETS:
         shutil.copy2(ROOT / 'site' / a, out / a)
+    shutil.copytree(ROOT / 'noms', out / 'noms')  # noms d'espèces par langue, pour le convertisseur de sauvegarde
     base = json.loads((ROOT / 'langues' / 'fr.json').read_text(encoding='utf-8'))
     tpl = {n: (ROOT / 'site' / n).read_text(encoding='utf-8') for n in ('patcheur.html', 'guide.html')}
     langs, all_patches, bad = [], [], []
@@ -80,6 +81,7 @@ def main():
         if not patches:
             print('[%s] aucun patch : page non publiée' % code); continue
         last = patches[0]
+        t['conv'] = 'oui' if (ROOT / 'noms' / (code + '.json')).exists() else ''  # convertisseur si la liste de noms existe
         # onglet Versions et onglet Vérifier : générés depuis la liste des patchs
         t['versions_liste'] = ''.join('<div><b>%s</b><span>%s</span></div>' % (
             html.escape(p['version']), t['journal'].get(p['version']) or t['version_defaut'].replace('{hack}', p['hack']))
