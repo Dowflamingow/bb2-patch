@@ -6,20 +6,23 @@ let rom = null;
 const reader = new FileReaderSync();
 const read = (file, a, b) => new Uint8Array(reader.readAsArrayBuffer(file.slice(a, b)));
 
-// Source « paresseuse » pour applyBPS : blocs de 1 Mo, les 16 derniers gardés en cache
+// Source « paresseuse » pour applyBPS : blocs de 16 Ko, les 1024 plus récemment utilisés gardés en cache (16 Mo).
+// Petits blocs + LRU : un patch qui recopie des morceaux de partout dans la ROM (patch italien, fait avec Flips)
+// lisait 16 Go avec des blocs de 1 Mo, contre 0,6 Go ainsi ; les longues lectures d'un bloc à l'autre vont direct au fichier.
 function fileSource(file) {
-  const BLK = 1 << 20, cache = new Map();
+  const BLK = 1 << 14, MAX = 1024, cache = new Map();
   return {
     length: file.size,
     subarray(a, b) {
       const k = Math.floor(a / BLK);
       if (Math.floor((b - 1) / BLK) !== k) return read(file, a, b);
       let blk = cache.get(k);
-      if (!blk) {
+      if (blk) cache.delete(k);  // remis en dernier : la Map garde l'ordre d'utilisation
+      else {
         blk = read(file, k * BLK, Math.min(file.size, (k + 1) * BLK));
-        if (cache.size >= 16) cache.delete(cache.keys().next().value);
-        cache.set(k, blk);
+        if (cache.size >= MAX) cache.delete(cache.keys().next().value);
       }
+      cache.set(k, blk);
       return blk.subarray(a - k * BLK, b - k * BLK);
     },
   };
