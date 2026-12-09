@@ -60,8 +60,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;
   <h2>Add a patch</h2>
   <form id="addForm">
     <label for="lang">Language</label><select id="lang" required></select>
-    <label for="bps">Patch file <small>(.bps made from the English ROM of the hack)</small></label><input id="bps" type="file" accept=".bps" required>
-    <label for="hack">Hack version <small>(filled in automatically when the English ROM is known, e.g. v1.0.9)</small></label><input id="hack" pattern="v\d+(\.\d+)+" placeholder="v1.0.9" required>
+    <label for="bps">Patch file <small>(.bps made from the hack ROM)</small></label><input id="bps" type="file" accept=".bps" required>
+    <label for="hack">Hack version <small>(filled in automatically when the starting ROM is known, e.g. v1.0.9)</small></label><input id="hack" pattern="v\d+(\.\d+)+" placeholder="v1.0.9" required>
+    <label for="from">Starting ROM <small>(leave empty for the English ROM; otherwise e.g. JP Black 2 — one patch per starting ROM)</small></label><input id="from" pattern="[^\(\)\/\\]+" title="No brackets or slashes" placeholder="JP Black 2">
     <label for="label">Your translation version <small>(e.g. v0.16, beta 2, RC4)</small></label><input id="label" pattern="[^\(\)\/\\]+" title="No brackets or slashes" placeholder="v0.16" required>
     <label for="who">Your name <small>(written in the site history)</small></label><input id="who" required>
     <p class="soft" id="preview"></p>
@@ -140,7 +141,7 @@ function inspect(u8) {
 async function start() {
   langs = await fetch('../langues.json', { cache: 'no-store' }).then((r) => r.json());
   const pub = await fetch('../patchs/patchs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
-  for (const p of pub) knownHacks[p.crc_rom_anglaise] = p.hack;
+  for (const p of pub) knownHacks[p.crc_rom_anglaise] = { hack: p.hack, from: (/ from (.+?) \(/.exec(p.fichier) || [])[1] || '' };
   $('#lang').innerHTML = langs.map((l) => '<option value="' + esc(l.code) + '">' + esc(l.nom) + '</option>').join('');
   try { $('#who').value = localStorage.getItem('adminName') || ''; } catch (e) {}
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
@@ -167,16 +168,17 @@ async function refresh() {
 }
 
 let patchBytes = null, patchInfo = null;
-const fileName = () => { const l = langs.find((x) => x.code === $('#lang').value); return 'Boundless Black 2 ' + $('#hack').value.trim() + ' - ' + (l ? l.nom : '') + ' (' + $('#label').value.trim() + ').bps'; };
-const showPreview = () => { $('#preview').innerHTML = 'File name on the site: <code>' + esc(fileName()) + '</code>' + (patchInfo ? '<br>English ROM expected: <code>' + patchInfo.source + '</code> · translated ROM: <code>' + patchInfo.target + '</code>' : ''); };
-['#lang', '#hack', '#label'].forEach((s) => $(s).addEventListener('input', showPreview));
+const fileName = () => { const l = langs.find((x) => x.code === $('#lang').value); return 'Boundless Black 2 ' + $('#hack').value.trim() + ' - ' + (l ? l.nom : '') + ($('#from').value.trim() ? ' from ' + $('#from').value.trim() : '') + ' (' + $('#label').value.trim() + ').bps'; };
+const showPreview = () => { $('#preview').innerHTML = 'File name on the site: <code>' + esc(fileName()) + '</code>' + (patchInfo ? '<br>Starting ROM expected: <code>' + patchInfo.source + '</code> · translated ROM: <code>' + patchInfo.target + '</code>' : ''); };
+['#lang', '#hack', '#from', '#label'].forEach((s) => $(s).addEventListener('input', showPreview));
 $('#bps').addEventListener('change', async () => {
   patchBytes = patchInfo = null; $('#addMsg').className = 'msg'; $('#addMsg').innerHTML = '';
   const f = $('#bps').files[0]; if (!f) return;
   try {
     patchBytes = new Uint8Array(await f.arrayBuffer()); patchInfo = inspect(patchBytes);
-    if (knownHacks[patchInfo.source]) $('#hack').value = knownHacks[patchInfo.source];
-    else say($('#addMsg'), 'warn', 'This patch is for an English ROM the site does not know yet (<code>' + patchInfo.source + '</code>): check that the hack version below is right.');
+    const k = knownHacks[patchInfo.source];
+    if (k) { $('#hack').value = k.hack; $('#from').value = k.from; }
+    else say($('#addMsg'), 'warn', 'This patch is for a starting ROM the site does not know yet (<code>' + patchInfo.source + '</code>): check that the hack version below is right.');
   } catch (e) { patchBytes = null; say($('#addMsg'), 'err', esc(e.message)); }
   showPreview();
 });
