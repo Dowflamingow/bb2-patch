@@ -142,7 +142,7 @@ async function start() {
   langs = await fetch('../langues.json', { cache: 'no-store' }).then((r) => r.json());
   const pub = await fetch('../patchs/patchs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
   for (const p of pub) knownHacks[p.crc_rom_anglaise] = { hack: p.hack, from: (/ from (.+?) \(/.exec(p.fichier) || [])[1] || '' };
-  $('#lang').innerHTML = langs.map((l) => '<option value="' + esc(l.code) + '">' + esc(l.nom) + '</option>').join('');
+  $('#lang').innerHTML = '<option value="" selected disabled>Choose your language…</option>' + langs.map((l) => '<option value="' + esc(l.code) + '">' + esc(l.nom) + '</option>').join('');
   try { $('#who').value = localStorage.getItem('adminName') || ''; } catch (e) {}
   $('#login').classList.add('hide'); $('#app').classList.remove('hide');
   refresh();
