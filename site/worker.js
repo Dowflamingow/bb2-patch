@@ -30,7 +30,7 @@ function lazySource(size, readAt) {
   };
 }
 
-const SRC = 'rom-anglaise.tmp';
+const SRC = 'rom-anglaise.tmp', FULL = 1 << 29;  // 512 Mo : taille des ROM de Boundless Black 2 et de Noir 2
 async function openCopy() {
   try {
     const root = await navigator.storage.getDirectory();
@@ -74,19 +74,24 @@ onmessage = async (e) => {
       await dropCopy();
       rom = m.file;
       copy = await openCopy();
-      let c = 0xFFFFFFFF;
-      for (let s = 0; s < rom.size; s += 1 << 23) {
-        const part = read(rom, s, s + (1 << 23));
+      // ROM « trimmée » (fin de remplissage 0xFF coupée) : on calcule aussi l'empreinte de la ROM complétée à 512 Mo.
+      const total = Math.max(rom.size, FULL), ff = rom.size < FULL ? new Uint8Array(1 << 23).fill(0xFF) : null;
+      let c = 0xFFFFFFFF, raw = null;
+      for (let s = 0, part; s < total; s += part.length) {
+        if (s >= rom.size && raw === null) raw = c;
+        part = s < rom.size ? read(rom, s, Math.min(s + (1 << 23), rom.size)) : ff.subarray(0, Math.min(1 << 23, total - s));
         c = crcUpdate(c, part);
         try { if (copy && copy.write(part, { at: s }) !== part.length) throw 0; } catch (e) { await dropCopy(); }  // disque plein…
-        postMessage({ type: 'progress', step: 'identify', f: Math.min(1, (s + (1 << 23)) / rom.size) });
+        postMessage({ type: 'progress', step: 'identify', f: Math.min(1, (s + (1 << 23)) / total) });
       }
-      postMessage({ type: 'identified', crc: hex((c ^ 0xFFFFFFFF) >>> 0), size: rom.size });
+      const fin = (x) => hex((x ^ 0xFFFFFFFF) >>> 0);
+      postMessage({ type: 'identified', crc: fin(raw === null ? c : raw), crcPad: raw === null ? null : fin(c), size: rom.size });
     } else if (m.type === 'patch') {
       const patch = new Uint8Array(m.patch);
       if (hex(footer(patch).source) !== m.romCrc) throw new Error('E_WRONG_ROM');
-      const src = copy ? lazySource(rom.size, (a, b) => { const u = new Uint8Array(b - a); if (copy.read(u, { at: a }) !== u.length) throw new Error('E_BAD_RESULT'); return u; })
-                       : lazySource(rom.size, (a, b) => read(rom, a, b));
+      const size = m.padded ? FULL : rom.size;
+      const src = copy ? lazySource(size, (a, b) => { const u = new Uint8Array(b - a); if (copy.read(u, { at: a }) !== u.length) throw new Error('E_BAD_RESULT'); return u; })
+                       : lazySource(size, (a, b) => { const u = new Uint8Array(b - a).fill(0xFF); if (a < rom.size) u.set(read(rom, a, Math.min(b, rom.size))); return u; });
       let { out, expected } = applyBPS(src, patch, (f) => postMessage({ type: 'progress', step: 'apply', f: f * 0.75 }));
       const crc = crc32(out, (f) => postMessage({ type: 'progress', step: 'verify', f: 0.75 + f * 0.15 }));
       if (crc !== expected) throw Object.assign(new Error('E_BAD_RESULT'), { detail: hex(crc) + ' ≠ ' + hex(expected) });

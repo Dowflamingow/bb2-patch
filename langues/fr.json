@@ -81,6 +81,7 @@
  "c_en": "ROM anglaise (CRC32)",
  "c_tr": "ROM française obtenue (CRC32)",
  "c_sha": "Patch .bps (SHA-256)",
+ "c_src": "ROM de départ {rom} (CRC32)",
  "c_copier": "Copier",
  "c_copie": "Copié",
  "c_echec": "Sélectionne le texte",

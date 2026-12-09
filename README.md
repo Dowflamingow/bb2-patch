@@ -18,6 +18,9 @@ langue). On y choisit la langue, le `.bps`, la version de la traduction ; le sit
 
 Sinon, à la main : mets le `.bps` dans `patchs/<code langue>/`, nommé `Boundless Black 2 v1.0.9 - Deutsch (v0.15).bps`
 (`v1.0.9` = version du hack anglais, `(v0.15)` = version de la traduction). Ordre des versions : bêta < RC < finale.
+Une même version peut avoir un patch par ROM de départ : `… - Japanese from JP Black 2 (v0.14).bps` part de Noir 2 japonais
+(le site choisit le patch d'après l'empreinte de la ROM déposée ; le texte après « from » s'affiche dans l'onglet Vérifier).
+Les ROM « trimmées » (moins de 512 Mo) sont complétées avec des 0xFF avant d'être reconnues.
 
 ## Ajouter une langue
 

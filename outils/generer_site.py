@@ -85,9 +85,19 @@ def main():
         # convertisseur si la liste de noms existe ; coupé tant que Kyookey signale des sauvegardes abîmées (2026-12-04)
         t['conv'] = 'oui' if CONVERTISSEUR_ACTIF and (ROOT / 'noms' / (code + '.json')).exists() else ''
         # onglet Versions et onglet Vérifier : générés depuis la liste des patchs
+        # (une version peut avoir plusieurs patchs, un par ROM de départ : « … from JP Black 2 (v0.14).bps »)
+        seen = set()
         t['versions_liste'] = ''.join('<div><b>%s</b><span>%s</span></div>' % (
             html.escape(p['version']), t['journal'].get(p['version']) or t['version_defaut'].replace('{hack}', p['hack']))
-            for p in patches)
+            for p in patches if not ((p['hack'], p['version']) in seen or seen.add((p['hack'], p['version']))))
+        group = [p for p in patches if (p['hack'], p['version']) == (last['hack'], last['version'])]
+        src_name = lambda p: (re.search(r' from (.+?) \(', p['fichier']) or [None, None])[1]
+        row = lambda label, v: '<div class="hash"><span>%s</span><code>%s</code><button type="button" data-c="%s">%s</button></div>' % (
+            label, v, v, t['c_copier'])
+        t['verifier_liste'] = ''.join(
+            [row(t['c_src'].replace('{rom}', html.escape(src_name(p))) if src_name(p) else t['c_en'], p['crc_rom_anglaise']) for p in group]
+            + [row(t['c_tr'], c) for c in dict.fromkeys(p['crc_rom_traduite'] for p in group)]
+            + [row(t['c_sha'] + (' · ' + html.escape(src_name(p)) if src_name(p) else ''), p['sha256']) for p in group])
         t['js'] = json.dumps({**t['js'], 'err': t['err']}, ensure_ascii=False).replace('</', '<\\/')
         variables = {'code': code, 'CODE': code.upper(), 'latest': last['version'], 'hack': last['hack'],
                      'crc_en': last['crc_rom_anglaise'], 'crc_tr': last['crc_rom_traduite'], 'sha': last['sha256'],
