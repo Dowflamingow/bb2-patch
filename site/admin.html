@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;
 <section class="card">
   <h2>Add a patch</h2>
   <form id="addForm">
-    <label for="lang">Language</label><select id="lang" required></select>
+    <label for="lang">Language</label><select id="lang" required></select><div class="msg" id="langMsg"></div>
     <label for="bps">Patch file <small>(.bps made from the hack ROM)</small></label><input id="bps" type="file" accept=".bps" required>
     <label for="hack">Hack version <small>(filled in automatically when the starting ROM is known, e.g. v1.0.9)</small></label><input id="hack" pattern="v\d+(\.\d+)+" placeholder="v1.0.9" required>
     <label for="from">Starting ROM <small>(leave empty for the English ROM; otherwise e.g. JP Black 2 — one patch per starting ROM)</small></label><input id="from" pattern="[^\(\)\/\\]+" title="No brackets or slashes" placeholder="JP Black 2">
@@ -85,7 +85,7 @@ const REPO = 'Dowflamingow/bb2-patch', BRANCH = 'main', API = 'https://api.githu
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const say = (el, kind, html) => { el.className = 'msg ' + kind; el.innerHTML = html; };
-let token = null, langs = [], knownHacks = {};
+let token = null, langs = [], pub = [], knownHacks = {};
 
 // --- chiffrement du jeton avec le mot de passe commun (PBKDF2 + AES-GCM) ---
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -140,7 +140,7 @@ function inspect(u8) {
 // --- écrans ---
 async function start() {
   langs = await fetch('../langues.json', { cache: 'no-store' }).then((r) => r.json());
-  const pub = await fetch('../patchs/patchs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
+  pub = await fetch('../patchs/patchs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => []);
   for (const p of pub) knownHacks[p.crc_rom_anglaise] = { hack: p.hack, from: (/ from (.+?) \(/.exec(p.fichier) || [])[1] || '' };
   $('#lang').innerHTML = '<option value="" selected disabled>Choose your language…</option>' + langs.map((l) => '<option value="' + esc(l.code) + '">' + esc(l.nom) + '</option>').join('');
   try { $('#who').value = localStorage.getItem('adminName') || ''; } catch (e) {}
@@ -171,6 +171,49 @@ let patchBytes = null, patchInfo = null;
 const fileName = () => { const l = langs.find((x) => x.code === $('#lang').value); return 'Boundless Black 2 ' + $('#hack').value.trim() + ' - ' + (l ? l.nom : '') + ($('#from').value.trim() ? ' from ' + $('#from').value.trim() : '') + ' (' + $('#label').value.trim() + ').bps'; };
 const showPreview = () => { $('#preview').innerHTML = 'File name on the site: <code>' + esc(fileName()) + '</code>' + (patchInfo ? '<br>Starting ROM expected: <code>' + patchInfo.source + '</code> · translated ROM: <code>' + patchInfo.target + '</code>' : ''); };
 ['#lang', '#hack', '#from', '#label'].forEach((s) => $(s).addEventListener('input', showPreview));
+$('#lang').addEventListener('input', showLang);
+
+// --- Langue : on compare le patch au dernier patch publié de chaque langue (même langue : 80 % ou plus de morceaux
+// en commun, autre langue : 15 % au plus) et on bloque l'envoi si une autre langue lui ressemble clairement ---
+function prints(u8) {  // hachés de fenêtres de 16 octets choisies selon leur contenu, donc insensibles aux décalages
+  const s = new Set();
+  for (let i = 0; i + 16 <= u8.length - 12; i++) {
+    let h = 2166136261;
+    for (let k = 0; k < 16; k++) h = Math.imul(h ^ u8[i + k], 16777619);
+    if ((h & 63) === 0) s.add(h);
+  }
+  return s;
+}
+let scores = null, langFail = false;  // scores = { code langue: part en commun } ; null pendant le calcul
+async function checkLang() {
+  const bytes = patchBytes, out = {};
+  scores = null; langFail = false; showLang();
+  try {
+    const mine = prints(bytes);
+    for (const l of langs) {
+      const ps = pub.filter((p) => p.langue === l.code), ref = ps.find((p) => p.crc_rom_anglaise === patchInfo.source) || ps[0];
+      if (!ref) continue;
+      const r = await fetch('../patchs/' + ref.fichier.split('/').map(encodeURIComponent).join('/'));
+      if (!r.ok) throw new Error();
+      const other = prints(new Uint8Array(await r.arrayBuffer()));
+      let c = 0; for (const x of mine) if (other.has(x)) c++;
+      out[l.code] = c / mine.size;
+    }
+  } catch (e) { if (bytes === patchBytes) { scores = {}; langFail = true; showLang(); } return; }
+  if (bytes === patchBytes) { scores = out; showLang(); }
+}
+const wrongLang = () => {
+  const sel = $('#lang').value, best = Object.keys(scores || {}).sort((a, b) => scores[b] - scores[a])[0];
+  return best && best !== sel && scores[best] >= 0.4 && !(scores[sel] >= 0.4) ? best : null;
+};
+function showLang() {
+  const m = $('#langMsg'), nom = (c) => esc((langs.find((l) => l.code === c) || {}).nom);
+  const w = patchBytes && scores && wrongLang();
+  if (patchBytes && !scores) say(m, 'warn', 'Checking the language of this patch…');
+  else if (patchBytes && langFail) say(m, 'warn', 'The language of this patch could not be checked: make sure it is right.');
+  else if (w) say(m, 'err', '<b>Wrong language?</b> This patch looks like a <b>' + nom(w) + '</b> patch (' + Math.round(scores[w] * 100) + '% in common with the last ' + nom(w) + ' patch). Choose <b>' + nom(w) + '</b> in Language before publishing.');
+  else { m.className = 'msg'; m.innerHTML = ''; }
+}
 $('#bps').addEventListener('change', async () => {
   patchBytes = patchInfo = null; $('#addMsg').className = 'msg'; $('#addMsg').innerHTML = '';
   const f = $('#bps').files[0]; if (!f) return;
@@ -181,17 +224,20 @@ $('#bps').addEventListener('change', async () => {
     else say($('#addMsg'), 'warn', 'This patch is for a starting ROM the site does not know yet (<code>' + patchInfo.source + '</code>): check that the hack version below is right.');
   } catch (e) { patchBytes = null; say($('#addMsg'), 'err', esc(e.message)); }
   showPreview();
+  if (patchBytes) checkLang(); else showLang();
 });
 $('#addForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!patchBytes) { say($('#addMsg'), 'err', 'Choose a valid .bps file first.'); return; }
+  if (!scores) { say($('#addMsg'), 'err', 'Wait a moment: the language of this patch is still being checked.'); return; }
+  if (wrongLang()) { showLang(); say($('#addMsg'), 'err', 'Fix the language first (see above).'); $('#lang').focus(); return; }
   const lang = $('#lang').value, name = fileName(), who = $('#who').value.trim();
   try { localStorage.setItem('adminName', who); } catch (e) {}
   $('#addBtn').disabled = true; say($('#addMsg'), 'warn', 'Publishing…');
   try {
     await commit('Add ' + name + ' (admin, ' + who + ')', [{ path: 'patchs/' + lang + '/' + name, content: patchBytes }]);
     say($('#addMsg'), 'ok', '<b>Published.</b> The site updates in about two minutes; it will be the recommended version if it is the newest for this hack version.');
-    $('#addForm').reset(); patchBytes = patchInfo = null; $('#who').value = who; showPreview(); refresh();
+    $('#addForm').reset(); patchBytes = patchInfo = scores = null; $('#who').value = who; showPreview(); showLang(); refresh();
   } catch (e) { say($('#addMsg'), 'err', esc(e.message)); }
   $('#addBtn').disabled = false;
 });
