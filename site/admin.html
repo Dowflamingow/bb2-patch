@@ -148,11 +148,19 @@ async function start() {
   refresh();
 }
 
+// Les gros patchs sont envoyés en morceaux « nom.bps.part01, part02… » (GitHub refuse une requête de plus de ~100 Mo,
+// et le fichier grossit d'un tiers en base64) ; le site les recolle à la construction (outils/generer_site.py).
+const PART = 25 * 1024 * 1024, PART_RE = /\.part\d+$/;
 async function refresh() {
   const rows = [];
   for (const l of langs) {
     const files = await gh('/contents/patchs/' + l.code + '?ref=' + BRANCH).catch(() => []);
-    for (const f of files.filter((x) => x.name.endsWith('.bps'))) rows.push({ l, f });
+    const byName = {};
+    for (const f of files) {
+      const name = f.name.replace(PART_RE, '');
+      if (name.endsWith('.bps')) (byName[name] = byName[name] || []).push(f.path);
+    }
+    for (const [name, paths] of Object.entries(byName)) rows.push({ l, f: { name, paths } });
   }
   $('#list').innerHTML = rows.length ? '<table><tbody>' + rows.map((r, i) => '<tr><td><b>' + esc(r.l.nom) + '</b></td><td>' + esc(r.f.name) + '</td><td><button class="btn del" type="button" data-i="' + i + '">Delete</button></td></tr>').join('') + '</tbody></table>' : '<p class="soft">No patch yet.</p>';
   for (const b of document.querySelectorAll('#list .del')) b.addEventListener('click', async () => {
@@ -160,7 +168,7 @@ async function refresh() {
     if (!confirm('Delete ' + r.f.name + ' from the site? Players will no longer be able to choose it.')) return;
     b.disabled = true;
     try {
-      await commit('Delete ' + r.f.name + ' (admin, ' + ($('#who').value || 'unknown') + ')', [{ path: r.f.path, delete: true }]);
+      await commit('Delete ' + r.f.name + ' (admin, ' + ($('#who').value || 'unknown') + ')', r.f.paths.map((path) => ({ path, delete: true })));
       say($('#listMsg'), 'ok', 'Deleted. The site updates in about two minutes.');
       refresh();
     } catch (e) { b.disabled = false; say($('#listMsg'), 'err', esc(e.message)); }
@@ -235,7 +243,11 @@ $('#addForm').addEventListener('submit', async (e) => {
   try { localStorage.setItem('adminName', who); } catch (e) {}
   $('#addBtn').disabled = true; say($('#addMsg'), 'warn', 'Publishing…');
   try {
-    await commit('Add ' + name + ' (admin, ' + who + ')', [{ path: 'patchs/' + lang + '/' + name, content: patchBytes }]);
+    const path = 'patchs/' + lang + '/' + name, parts = [];
+    if (patchBytes.length <= PART) parts.push({ path, content: patchBytes });
+    else for (let i = 0; i * PART < patchBytes.length; i++)
+      parts.push({ path: path + '.part' + String(i + 1).padStart(2, '0'), content: patchBytes.subarray(i * PART, (i + 1) * PART) });
+    await commit('Add ' + name + ' (admin, ' + who + ')', parts);
     say($('#addMsg'), 'ok', '<b>Published.</b> The site updates in about two minutes; it will be the recommended version if it is the newest for this hack version.');
     $('#addForm').reset(); patchBytes = patchInfo = scores = null; $('#who').value = who; showPreview(); showLang(); refresh();
   } catch (e) { say($('#addMsg'), 'err', esc(e.message)); }

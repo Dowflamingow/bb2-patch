@@ -26,16 +26,20 @@ def rank(label):
 def read_patches(code, nom, out):
     patches, bad = [], []
     (out / 'patchs' / code).mkdir(parents=True)
-    for f in sorted((ROOT / 'patchs' / code).glob('*.bps')):
+    files = {}  # nom -> octets ; « x.bps.part01, part02… » (gros patchs envoyés en morceaux par l'admin) sont recollés
+    for f in sorted((ROOT / 'patchs' / code).glob('*.bps*')):
+        name = re.sub(r'\.part\d+$', '', f.name)
+        if name.endswith('.bps'): files[name] = files.get(name, b'') + f.read_bytes()
+    for name, b in files.items():
+        f = Path(name)
         m = NAME.search(f.name)
-        b = f.read_bytes()
         if not m or b[:4] != b'BPS1' or zlib.crc32(b[:-4]) != struct.unpack('<I', b[-4:])[0]:
             bad.append(code + '/' + f.name); continue
         src, tgt = struct.unpack('<II', b[-12:-4])
         patches.append({'langue': code, 'langue_nom': nom, 'fichier': code + '/' + f.name, 'hack': 'v' + m.group(1),
                         'version': m.group(2).strip(), 'crc_rom_anglaise': '%08X' % src, 'crc_rom_traduite': '%08X' % tgt,
                         'taille': len(b), 'sha256': hashlib.sha256(b).hexdigest()})
-        shutil.copy2(f, out / 'patchs' / code / f.name)
+        (out / 'patchs' / code / f.name).write_bytes(b)
     hack_key = lambda p: [int(x) for x in p['hack'][1:].split('.')]
     patches.sort(key=lambda p: (hack_key(p), rank(p['version'])), reverse=True)
     for p in patches:  # la plus récente de chaque version du hack est recommandée
